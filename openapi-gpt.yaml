@@ -11,14 +11,14 @@ info:
     free operations need no sign-in; a signed-in NetAPI account raises the request limits, a plan unlocks the
     lookups and downloads. Errors are JSON: `{"error": {"code": "...", "message": "..."}}` with the matching HTTP
     status (400 bad parameter, 401 sign-in needed, 403 plan needed, 404 not found, 429 limit reached with
-    `retry_after` seconds). Full reference: https://netapi.com/help/api/#json-api
+    `retry_after` seconds). Full reference: https://netapi.com/help/api-json/
   contact:
     name: NetAPI support
     url: https://netapi.com/contact-us/
   termsOfService: https://netapi.com/tos/
 externalDocs:
   description: JSON API reference
-  url: https://netapi.com/help/api/#json-api
+  url: https://netapi.com/help/api-json/
 
 servers:
   - url: https://netapi.com
@@ -338,13 +338,25 @@ paths:
   /api-json/lookup-ip:
     get:
       operationId: lookupIp
-      summary: Reverse IP lookup - up to 3 domains hosted on an IP address
-      description: Needs a NetAPI account with an active plan.
+      summary: Reverse IP lookup - domains hosted on an IPv4 address
+      description: >-
+        Needs a NetAPI account with an active plan. 100 domains by default, up to 1,000 per call (limit), paged over the
+        first 1,000 domains of the address (page); most popular first when the address hosts up to 1,000 domains. Each
+        domain with hostname, nameservers, registrar, registration and expiry dates, Top 1M rank and compromised status;
+        the answer also gives the total, the network (AS number and name), the country and the /24 of the address.
       parameters:
         - name: ip
           in: query
           required: true
           schema: { type: string, example: 93.184.216.34 }
+        - name: limit
+          in: query
+          description: Domains per call, 1-1000, default 100.
+          schema: { type: integer, minimum: 1, maximum: 1000 }
+        - name: page
+          in: query
+          description: Page of limit domains, from 1.
+          schema: { type: integer, minimum: 1 }
       responses:
         '200':
           description: Domains on the IP

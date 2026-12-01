@@ -67,7 +67,7 @@ paths:
         | `download-dns` | `dns_alias`, `dataset_type`, `token` | `format` | token + plan |
         | `download-whois` | `registrar_id`, `dataset_type`, `token` | `format` | token + plan |
         | `lookup-domain` | `domain`, `token` | — | token + plan |
-        | `lookup-ip` | `ip`, `token` | — | token + plan |
+        | `lookup-ip` | `ip`, `token` | `limit` (1-1000, default 100), `page`, `fields=full` | token + plan |
         | `compromised` | `dataset_type` (`ip`, `url`, `ip-all`, `url-all`) | `format`; IP lists also `window`, `category`, `threat`, `country`, `country_not`, `min_sensors`; the live domain list also `sinkholes` | none |
         | `compromised-zone` | `zone_tld` | — | none |
 
@@ -162,11 +162,33 @@ paths:
         - name: ip
           in: query
           required: false
-          description: "`lookup-ip` only. IPv4 or IPv6 address. Maximum 99 characters."
+          description: "`lookup-ip` only. IPv4 address. Maximum 99 characters."
           schema:
             type: string
             maxLength: 99
           example: 172.67.69.160
+        - name: limit
+          in: query
+          required: false
+          description: "`lookup-ip` only. Domains per request, 1-1000, default 100."
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+        - name: page
+          in: query
+          required: false
+          description: "`lookup-ip` only. Page of `limit` domains, from 1; pages reach up to the first 1,000 domains of the address."
+          schema:
+            type: integer
+            minimum: 1
+        - name: fields
+          in: query
+          required: false
+          description: "`lookup-ip` only. `full` adds registrar, registered_on, expires_on, top1m_rank, in_compromised_feed, last_checked_on after dns2."
+          schema:
+            type: string
+            enum: [full]
         - name: format
           in: query
           required: false
@@ -241,7 +263,7 @@ paths:
             * `zones`, `dns`, `registrars` — CSV with a header row (`text/html; charset=UTF-8` is sent as content type; treat the body as CSV).
             * `download*` — CSV file, gzip-compressed unless `format=plain`, served with a `Content-Disposition` filename.
             * `lookup-domain` — one CSV row without header (`url,dns1,dns2,hostname,ip,ip_country,registered_at,expiring_at,registrar_id,whois_checked_at,compromised`), or the text `NOT FOUND`.
-            * `lookup-ip` — up to 3 CSV rows without header (`url,hostname,dns1,dns2`), or the text `NOT FOUND`.
+            * `lookup-ip` — CSV rows without header (`url,hostname,dns1,dns2`; with `fields=full` also `registrar,registered_on,expires_on,top1m_rank,in_compromised_feed,last_checked_on`), 100 by default, up to 1,000 per request (`limit`), or the text `NOT FOUND`.
             * `compromised`, `compromised-zone` — one `#` comment line followed by one domain or IP per line. The IP lists also come as CSV / JSON Lines with threat data and as firewall files (see `format`).
           content:
             text/csv:
@@ -368,7 +390,7 @@ paths:
         | `zones` | — | `min_domains`, `cctld` | none |
         | `me` | — | — | token |
         | `lookup-domain` | `domain` | — | token + plan |
-        | `lookup-ip` | `ip` | — | token + plan |
+        | `lookup-ip` | `ip` | `limit` (1-1000, default 100), `page` | token + plan |
         | `download-url` | `zone_tld`, `dataset_type`, `filter_type` | `format` | token + plan (datasets: Plus+) |
 
         A token (Bearer header or `token`) raises the limits of the free methods. `source` tags the caller

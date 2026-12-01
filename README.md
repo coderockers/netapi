@@ -52,7 +52,7 @@ All requests go to `https://netapi.com/api2/` and select the operation with the 
 | Method | Description | Docs |
 |---|---|---|
 | `lookup-domain` | Nameservers, hosting IP, country, registration dates, registrar and compromised-feed status of one domain | [lookup-domain.md](endpoints/lookup-domain.md) |
-| `lookup-ip` | Domains hosted on one IP address (up to 3) | [lookup-ip.md](endpoints/lookup-ip.md) |
+| `lookup-ip` | Domains hosted on one IP address (100 by default, up to 1,000 per request) | [lookup-ip.md](endpoints/lookup-ip.md) |
 
 ### Threat intelligence (free, no token)
 
@@ -189,7 +189,7 @@ Limits are counted per account (per IP address without a token) and reset at 00:
 |---|---|---|---|---|---|
 | No token | 30 / min, 1,000 / day | 10 / min, 200 / day | 6 / min, 100 / day, 100 rows | — | — |
 | Token, no plan | 60 / min, 5,000 / day | 30 / min, 1,000 / day | 30 / min, 500 / day, 500 rows | — | — |
-| Basic | 60 / min | 60 / min | 2,000 / day, 1,000 rows | 2,000 / day | 300 / day |
+| Basic | 60 / min | 60 / min | 2,000 / day, 1,000 rows | 1,000 / day | 300 / day |
 | Plus | 60 / min | 60 / min | 5,000 / day, 5,000 rows | 5,000 / day | 1,000 / day |
 | Pro | 120 / min | 120 / min | no daily limit | no daily limit | no daily limit |
 

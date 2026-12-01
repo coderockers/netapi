@@ -1,6 +1,6 @@
 # JSON API — `/api-json/`
 
-The same data as the CSV API, as JSON documents. Built for integrations and AI tools; the [NetAPI MCP server](https://netapi.com/help/mcp/) (`https://mcp.netapi.com/mcp`, source: [coderockers/netapi-mcp](https://github.com/coderockers/netapi-mcp)) is a thin layer over these methods.
+The same data as the CSV API, as JSON documents. Built for integrations and AI tools; the [NetAPI MCP server](https://netapi.com/help/mcp/) (`https://mcp.netapi.com/mcp`, source: [coderockers/netapi-mcp](https://github.com/coderockers/netapi-mcp)) is a thin layer over these methods. Web reference with an example answer for every method: [netapi.com/help/api-json/](https://netapi.com/help/api-json/).
 
 ```
 GET https://netapi.com/api-json/?method=<method>&<parameters>
@@ -54,7 +54,7 @@ https://netapi.com/api-json/?method=tld-stats&tld=de
 | method | parameters | answer |
 |---|---|---|
 | `lookup-domain` | `domain` | `dns[]`, `hostname`, `ip`, `ip_country`, `registered_on`, `expires_on`, `registrar`, `whois_checked_on`, `in_compromised_feed` (listed in the compromised feed right now) (`found: false` when unknown) |
-| `lookup-ip` | `ip` | `domains[]` (up to 3) with `hostname` and `dns[]` |
+| `lookup-ip` | `ip`; `limit` (1-1000, default 100), `page` | IPv4: `total`, `limit`, `page`, `pages`, `order` (`popularity` \| `zone`), `network` (`asn`, `name`), `country`, `subnet` (`network`, `domains`, `domains_capped` = the /24 count stopped at 1,000,000, `addresses`) and `domains[]` with `domain`, `hostname`, `dns[]`, `registrar`, `registered_on`, `expires_on`, `top1m_rank`, `in_compromised_feed`, `last_checked_on`. Up to 1,000 domains of an address, most popular first when it hosts up to 1,000 |
 | `download-url` | one of `zone_tld` (or `all-zones`), `dns_alias` (from `dns-provider-info`), `registrar_id` (from `registrar-info`); `dataset_type` = `list` \| `dataset`; `filter_type` = `active` \| `new` \| `deleted` (zones only, default `active`); `format` = `gz` \| `plain` | `download_url` valid 24 hours, `file_name`, `size_bytes`, `file_date`, `columns` — the same rules as [download](download.md), [download-dns](download-dns.md) and [download-whois](download-whois.md) (lists with any plan, datasets need Plus or Pro; deleted lists only for zones whose registry publishes the complete zone daily) |
 
 ## Request limits
@@ -65,7 +65,7 @@ Counted per account (per IP address without a token), reset at 00:00 UTC, shared
 |---|---|---|---|---|---|
 | No token | 30 / min, 1,000 / day | 10 / min, 200 / day | 6 / min, 100 / day, 100 rows | — | — |
 | Token, no plan | 60 / min, 5,000 / day | 30 / min, 1,000 / day | 30 / min, 500 / day, 500 rows | — | — |
-| Basic | 60 / min | 60 / min | 2,000 / day, 1,000 rows | 2,000 / day | 300 / day |
+| Basic | 60 / min | 60 / min | 2,000 / day, 1,000 rows | 1,000 / day | 300 / day |
 | Plus | 60 / min | 60 / min | 5,000 / day, 5,000 rows | 5,000 / day | 1,000 / day |
 | Pro | 120 / min | 120 / min | no daily limit | no daily limit | no daily limit |
 
