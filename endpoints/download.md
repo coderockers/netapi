@@ -1,6 +1,6 @@
 # `download` — domain lists and datasets by zone
 
-Downloads the full list of registered domains in a zone (or in all zones at once), optionally with metadata, or only the domains that were added in the last 24 hours.
+Downloads the full list of registered domains in a zone (or in all zones at once), optionally with metadata, or only the domains that were added or deleted in the last 24 hours.
 
 - **Authentication:** `token` + active paid plan. `dataset_type=dataset` requires the Plus plan or higher.
 - **Response:** gzip-compressed CSV file (`.csv.gz`) with a header row; plain CSV with `format=plain`
@@ -8,18 +8,20 @@ Downloads the full list of registered domains in a zone (or in all zones at once
 ## Request
 
 ```
-GET https://netapi.com/api2/?method=download&zone_tld={tld}&dataset_type={list|dataset}&filter_type={active|new}&token={token}[&format=plain]
+GET https://netapi.com/api2/?method=download&zone_tld={tld}&dataset_type={list|dataset}&filter_type={active|new|deleted}&token={token}[&format=plain]
 ```
 
 | Parameter | Required | Description |
 |---|---|---|
 | `zone_tld` | yes | First-level TLD without the leading dot (`com`, `net`, `uk`), punycode for IDN zones (`xn--p1ai`), or `all-zones` for one combined file of every zone. Valid values come from [`zones`](zones.md). |
 | `dataset_type` | yes | `list` — one domain per line · `dataset` — domain plus metadata (see columns below) |
-| `filter_type` | yes | `active` — all currently registered domains · `new` — domains first seen in the last 24 hours |
+| `filter_type` | yes | `active` — all currently registered domains · `new` — domains first seen in the last 24 hours · `deleted` — domains that were in the zone the day before and have dropped out of it (`dataset_type=list` only) |
 | `token` | yes | Your API token from the [dashboard](https://netapi.com/dashboard/) |
 | `format` | no | `plain` — uncompressed CSV. Plain files for large zones run to several gigabytes; use only when you cannot handle gzip. |
 
 `new` exists only for zones with `isUpdatedDaily=1` in `zones`. For the other zones request `active`.
+
+`deleted` exists only as a list and only for the daily zones whose registry publishes the complete zone every day (all gTLDs, `.ru` / `.su` / `.рф` and ccTLDs such as `.ch`, `.sk`, `.ee`). Other zones answer 405. `zone_tld=all-zones` works as well. A deleted domain is not necessarily free to register: the name dropped out of the zone because its registration expired or it was suspended or undelegated, and the holder can often still renew or restore it. Check it with [`lookup-domain`](lookup-domain.md) before relying on it.
 
 ## Response
 
@@ -59,7 +61,7 @@ sample-site.net,,ns1.hosting.net,ns2.hosting.net,srv-12.hosting.net,,,198.51.100
 | `whois_checked_at` | Date of the latest WHOIS/RDAP check of the registration data, `YYYY-MM-DD`; empty if never checked. |
 | `netapi_rank` | Position in the [NetAPI Top 1M](https://netapi.com/top-1-mln-websites/) (1 = most popular), integer; empty if the domain is not in the list. Always the last column. |
 
-Website metadata is collected when the domain's website is crawled; those fields are empty for domains without a reachable website. Registration data comes from the registry's RDAP/WHOIS service; the last four columns stay empty for zones whose registry publishes none (added 2026-10-07).
+Website metadata is collected when the domain's website is crawled; those fields are empty for domains without a reachable website. Registration data comes from the registry's RDAP/WHOIS service; the columns `registered_at`, `expiring_at`, `registrar` and `whois_checked_at` (added 2026-10-07) stay empty for zones whose registry publishes none.
 
 ## Errors
 
@@ -67,13 +69,18 @@ Website metadata is collected when the domain's website is crawled; those fields
 |---|---|
 | 401 | `401 Unauthorized: Missing user token.` |
 | 403 | `403 Forbidden: Incorrect token.` |
+| 403 | `403 Forbidden: Payment under review. Access is enabled after a manual check (usually 2-6 hours).` |
 | 403 | `403 Forbidden: No active/paid plan.` |
 | 403 | `403 Forbidden: Your current plan does not allow downloading of detailed datasets.` |
 | 405 | `405 Method Not Allowed: Missing zone type.` — `zone_tld` is missing |
 | 405 | `405 Method Not Allowed: Invalid zone tld.` |
 | 405 | `405 Method Not Allowed: Missing dataset type.` / `Invalid dataset type.` |
 | 405 | `405 Method Not Allowed: Missing filter type.` / `Invalid filter type.` |
+| 405 | `405 Method Not Allowed: Deleted domains are available as lists only (dataset_type=list).` |
+| 405 | `405 Method Not Allowed: Deleted lists are available only for zones whose registry publishes the complete zone daily.` |
 | 404 | `404 Not Found: File not found. …` — the file does not exist, typically `new` requested for a zone with `isUpdatedDaily=0` |
+| 404 | `404 Not Found: No deleted-domains list is available for this zone today.` |
+| 429 | `429 Too Many Requests: Daily limit of N requests reached for this method group; resets at 00:00 UTC. Upgrade your plan for higher limits.` or `429 Too Many Requests: Too many requests: limit of N per minute for this method group.` Both come with a `Retry-After` header, see [request limits](../README.md#request-limits) |
 
 ## Examples
 

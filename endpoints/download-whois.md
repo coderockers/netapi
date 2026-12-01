@@ -18,6 +18,8 @@ GET https://netapi.com/api2/?method=download-whois&registrar_id={id}&dataset_typ
 | `token` | yes | Your API token |
 | `format` | no | `plain` — uncompressed CSV (the GoDaddy dataset is several gigabytes uncompressed) |
 
+The ID of an accreditation that is pooled under a brand (see [`registrars`](registrars.md)) answers `301 Moved Permanently` to the same request with the brand's ID. Follow redirects (`curl -L`).
+
 ## Response
 
 Filename `{registrar_id}_list.csv.gz` or `{registrar_id}_dataset.csv.gz`.
@@ -42,7 +44,7 @@ registrar,url,registered_at,expiring_at,majestic_rank,emails,phones,ip,ip_countr
 
 | Column | Description |
 |---|---|
-| `registrar` | Registrar legal entity name (the `name` column of `registrars`), double-quoted. |
+| `registrar` | Legal entity name of the registrar the domain is registered with, double-quoted. In the file of a brand with several accreditations this is the name of the accreditation, which can differ from the brand's `name` in `registrars`. |
 | `url` | Domain name. |
 | `registered_at` | Registration date, `YYYY-MM-DD`; empty if unknown. |
 | `expiring_at` | Expiration date, `YYYY-MM-DD`; empty if unknown. |
@@ -60,19 +62,21 @@ Unlike the zone datasets, registrar datasets do not include nameservers or hostn
 |---|---|
 | 401 | `401 Unauthorized: Missing user token.` |
 | 403 | `403 Forbidden: Incorrect token.` |
+| 403 | `403 Forbidden: Payment under review. Access is enabled after a manual check (usually 2-6 hours).` |
 | 403 | `403 Forbidden: No active/paid plan.` |
 | 403 | `403 Forbidden: Your current plan does not allow downloading of detailed datasets.` |
 | 403 | `403 Forbidden: Your current plan does not allow downloading of domains by registrar (Plus or Pro required).` |
 | 405 | `405 Method Not Allowed: Missing Registrar ID.` / `Invalid Registrar ID.` |
 | 405 | `405 Method Not Allowed: Missing dataset type.` / `Invalid dataset type.` |
 | 404 | `404 Not Found: File not found. …` |
+| 429 | `429 Too Many Requests: Daily limit of N requests reached for this method group; resets at 00:00 UTC. Upgrade your plan for higher limits.` or `429 Too Many Requests: Too many requests: limit of N per minute for this method group.` Both come with a `Retry-After` header, see [request limits](../README.md#request-limits) |
 
 ## Examples
 
 cURL:
 
 ```bash
-curl "https://netapi.com/api2/?method=download-whois&registrar_id=146&dataset_type=list&token=YOUR_API_TOKEN" \
+curl -L "https://netapi.com/api2/?method=download-whois&registrar_id=146&dataset_type=list&token=YOUR_API_TOKEN" \
   -o 146_list.csv.gz
 ```
 

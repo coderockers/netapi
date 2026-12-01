@@ -50,7 +50,7 @@ Without `format` (or with `format=plain`) the response is one IPv4 address per l
 | `ipset` | `ipset save` layout for the set `netapi-compromised`. Load with `ipset restore -exist < file` | `compromised_ips_custom.ipset` |
 | `nftables` | The set `compromised_ips` in the table `inet netapi`. Load with `nft -f file`, drop with a rule such as `ip saddr @compromised_ips drop` | `compromised_ips_custom.nft` |
 | `iptables` | The chain `NETAPI-COMPROMISED` with one DROP rule per address. Load with `iptables-restore --noflush < file` and jump to the chain from INPUT | `compromised_ips_custom.rules` |
-| `mikrotik` | A RouterOS script that replaces the address list `netapi-compromised`. Run it with `/import` | `compromised_ips_custom.rsc` |
+| `mikrotik` | A RouterOS script that adds the addresses to the address list `netapi-compromised` with a two-day timeout (dynamic entries kept in memory, they leave by themselves two days after the list last carried them). Run it with `/import` | `compromised_ips_custom.rsc` |
 | `cidr` | The addresses collapsed into the fewest CIDR blocks, one per line | `compromised_ips_custom.txt` |
 
 Any other `format` value is ignored and the plain list is returned, as before. `format=hosts` is for the domain lists only (405 on the IP lists).

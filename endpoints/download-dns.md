@@ -18,6 +18,8 @@ GET https://netapi.com/api2/?method=download-dns&dns_alias={alias}&dataset_type=
 | `token` | yes | Your API token |
 | `format` | no | `plain` — uncompressed CSV (the Cloudflare dataset alone is several gigabytes uncompressed) |
 
+The alias of a provider that was merged into another one answers `301 Moved Permanently` to the same request with the current alias. Follow redirects (`curl -L`).
+
 ## Response
 
 Filename `{alias}_list.csv.gz` or `{alias}_dataset.csv.gz`.
@@ -30,7 +32,7 @@ example.com
 example.org
 ```
 
-`dataset_type=dataset` — same columns as the zone datasets:
+`dataset_type=dataset` — the website columns of the zone datasets, without the registration data:
 
 ```
 url,majestic_rank,dns1,dns2,hostname,emails,phones,ip,ip_country,netapi_rank
@@ -45,19 +47,21 @@ Column descriptions: [download.md](download.md#dataset-columns). `dns1`/`dns2` p
 |---|---|
 | 401 | `401 Unauthorized: Missing user token.` |
 | 403 | `403 Forbidden: Incorrect token.` |
+| 403 | `403 Forbidden: Payment under review. Access is enabled after a manual check (usually 2-6 hours).` |
 | 403 | `403 Forbidden: No active/paid plan.` |
 | 403 | `403 Forbidden: Your current plan does not allow downloading of detailed datasets.` |
 | 403 | `403 Forbidden: Your current plan does not allow downloading of domains by DNS provider (Plus or Pro required).` |
 | 405 | `405 Method Not Allowed: Missing DNS alias.` / `Invalid DNS alias.` |
 | 405 | `405 Method Not Allowed: Missing dataset type.` / `Invalid dataset type.` |
 | 404 | `404 Not Found: File not found. …` |
+| 429 | `429 Too Many Requests: Daily limit of N requests reached for this method group; resets at 00:00 UTC. Upgrade your plan for higher limits.` or `429 Too Many Requests: Too many requests: limit of N per minute for this method group.` Both come with a `Retry-After` header, see [request limits](../README.md#request-limits) |
 
 ## Examples
 
 cURL:
 
 ```bash
-curl "https://netapi.com/api2/?method=download-dns&dns_alias=cloudflare&dataset_type=list&token=YOUR_API_TOKEN" \
+curl -L "https://netapi.com/api2/?method=download-dns&dns_alias=cloudflare&dataset_type=list&token=YOUR_API_TOKEN" \
   -o cloudflare_list.csv.gz
 ```
 

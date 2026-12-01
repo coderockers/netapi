@@ -1,7 +1,8 @@
 //go:build ignore
 
 // NetAPI JSON API (/api-json/): JSON answers for integrations and AI tools.
-// Free methods need no token; the paid ones (and higher limits) take the token as a Bearer header.
+// Free methods need no token. The lookups and "me" need a token (a free account is enough,
+// 50 lookups a day), download links need a plan. The token goes into a Bearer header.
 // Standard library only: go run go-example-json.go
 package main
 
@@ -56,16 +57,31 @@ func call(method string, params map[string]string, withToken bool, out any) erro
 	return json.NewDecoder(resp.Body).Decode(out)
 }
 
+// must stops the program when a free method fails.
+func must(err error) {
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+// soft is for the methods that need a token: an API error (wrong token, limit reached, no plan)
+// is printed and false is returned, so the program goes on.
+func soft(method string, err error) bool {
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%s: %v\n", method, err)
+		return false
+	}
+	return true
+}
+
 func main() {
 	// 1. compromised check (free)
 	var check struct {
 		ListedNow  bool `json:"listed_now"`
 		ListedEver bool `json:"listed_ever"`
 	}
-	if err := call("compromised-check", map[string]string{"value": "example.com"}, false, &check); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
+	must(call("compromised-check", map[string]string{"value": "example.com"}, false, &check))
 	fmt.Println("example.com listed now:", check.ListedNow, "| ever:", check.ListedEver)
 
 	// 2. newly registered domains containing "crypto" (free)
@@ -76,22 +92,142 @@ func main() {
 		} `json:"results"`
 		Truncated bool `json:"truncated"`
 	}
-	if err := call("search-new", map[string]string{"q": "crypto", "days": "3", "limit": "5"}, false, &fresh); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
+	must(call("search-new", map[string]string{"q": "crypto", "days": "3", "limit": "5"}, false, &fresh))
 	for _, row := range fresh.Results {
 		fmt.Println(row.AddedOn, row.Domain)
 	}
 
-	// 3. domain lookup (active plan required)
+	// 3. TLD statistics (free)
+	var stats struct {
+		Domains  int    `json:"domains"`
+		Registry string `json:"registry"`
+	}
+	must(call("tld-stats", map[string]string{"tld": "de"}, false, &stats))
+	fmt.Println(".de domains:", stats.Domains, "| registry:", stats.Registry)
+
+	// 4. rank of a domain in the NetAPI Top 1M (free, rank is null outside the list)
+	var rank struct {
+		Rank      *int `json:"rank"`
+		RankInTLD *int `json:"rank_in_tld"`
+	}
+	must(call("domain-rank", map[string]string{"domain": "github.com"}, false, &rank))
+	if rank.Rank != nil && rank.RankInTLD != nil {
+		fmt.Println("github.com rank:", *rank.Rank, "| inside .com:", *rank.RankInTLD)
+	} else {
+		fmt.Println("github.com is not in the Top 1M")
+	}
+
+	// 5. the websites users in a country visit most (free)
+	var top struct {
+		Results []struct {
+			Rank   int    `json:"rank"`
+			Domain string `json:"domain"`
+		} `json:"results"`
+		Country   string `json:"country"`
+		DataMonth string `json:"data_month"`
+	}
+	must(call("top-websites", map[string]string{"country": "de", "limit": "5"}, false, &top))
+	fmt.Println("most visited in", top.Country, "| data of", top.DataMonth)
+	for _, row := range top.Results {
+		fmt.Println(row.Rank, row.Domain)
+	}
+
+	// 6. a slice of the NetAPI Top 1M (free)
+	var top1m struct {
+		Results []struct {
+			Rank   int    `json:"rank"`
+			Domain string `json:"domain"`
+		} `json:"results"`
+	}
+	must(call("top-1m", map[string]string{"limit": "5"}, false, &top1m))
+	for _, row := range top1m.Results {
+		fmt.Println(row.Rank, row.Domain)
+	}
+
+	// 7. a registrar (free)
+	var registrar struct {
+		ID         int    `json:"id"`
+		Name       string `json:"name"`
+		Domains    int    `json:"domains"`
+		RankBySize int    `json:"rank_by_size"`
+	}
+	must(call("registrar-info", map[string]string{"q": "namecheap"}, false, &registrar))
+	fmt.Println(registrar.Name, "| id:", registrar.ID, "| domains:", registrar.Domains, "| rank by size:", registrar.RankBySize)
+
+	// 8. a DNS provider (free, market_share is null when the provider is outside the market statistics)
+	var provider struct {
+		MarketShare *struct {
+			SharePct float64 `json:"share_pct"`
+		} `json:"market_share"`
+		Name    string `json:"name"`
+		Domains int    `json:"domains"`
+	}
+	must(call("dns-provider-info", map[string]string{"q": "cloudflare"}, false, &provider))
+	fmt.Println(provider.Name, "| domains:", provider.Domains)
+	if provider.MarketShare != nil {
+		fmt.Println("market share, %:", provider.MarketShare.SharePct)
+	}
+
+	// 9. every zone with at least 5 million domains (free)
+	var zones struct {
+		Zones []struct {
+			TLD     string `json:"tld"`
+			Domains int    `json:"domains"`
+		} `json:"zones"`
+		ZonesTotal int `json:"zones_total"`
+		Count      int `json:"count"`
+	}
+	must(call("zones", map[string]string{"min_domains": "5000000"}, false, &zones))
+	fmt.Println(zones.Count, "of", zones.ZonesTotal, "zones have 5 million domains or more:")
+	for _, zone := range zones.Zones {
+		fmt.Println(zone.TLD, zone.Domains)
+	}
+
+	// 10. domain lookup (token, a free account gets 50 lookups a day)
 	var lookup struct {
 		DNS       []string `json:"dns"`
 		ExpiresOn string   `json:"expires_on"`
 	}
-	if err := call("lookup-domain", map[string]string{"domain": "example.com"}, true, &lookup); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+	if soft("lookup-domain", call("lookup-domain", map[string]string{"domain": "example.com"}, true, &lookup)) {
+		fmt.Println("nameservers:", lookup.DNS, "| expires:", lookup.ExpiresOn)
 	}
-	fmt.Println("nameservers:", lookup.DNS, "| expires:", lookup.ExpiresOn)
+
+	// 11. domains on an IP address (token, a free account sees the first 100 domains of an address)
+	var reverse struct {
+		Domains []struct {
+			Domain string `json:"domain"`
+		} `json:"domains"`
+		Total int `json:"total"`
+	}
+	if soft("lookup-ip", call("lookup-ip", map[string]string{"ip": "172.67.69.160", "limit": "5"}, true, &reverse)) {
+		fmt.Println(reverse.Total, "domains on the address, the first:")
+		for _, row := range reverse.Domains {
+			fmt.Println(row.Domain)
+		}
+	}
+
+	// 12. the account behind the token (a limit is null when there is none)
+	var me struct {
+		Limits map[string]struct {
+			PerMinute *int `json:"per_minute"`
+			PerDay    *int `json:"per_day"`
+		} `json:"limits"`
+		Tier string `json:"tier"`
+	}
+	if soft("me", call("me", nil, true, &me)) {
+		fmt.Println("tier:", me.Tier)
+		if perDay := me.Limits["lookup"].PerDay; perDay != nil {
+			fmt.Println("lookups a day:", *perDay)
+		}
+	}
+
+	// 13. a 24-hour download link for the .net domain list (token of an account with a plan)
+	var link struct {
+		DownloadURL string `json:"download_url"`
+		FileName    string `json:"file_name"`
+		SizeBytes   int64  `json:"size_bytes"`
+	}
+	if soft("download-url", call("download-url", map[string]string{"zone_tld": "net", "dataset_type": "list"}, true, &link)) {
+		fmt.Println(link.FileName, "|", link.SizeBytes, "bytes |", link.DownloadURL)
+	}
 }

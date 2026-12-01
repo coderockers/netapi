@@ -4,13 +4,14 @@ info:
   version: 1.0.0
   description: |
     Domain data from NetAPI as JSON: is a domain or IP in the compromised feed, newly registered domains that
-    contain a string, statistics of a TLD, registrar or DNS provider, the NetAPI Top 1M popularity ranking, and
-    (with a NetAPI plan) domain / IP lookups and download links for domain lists.
+    contain a string, statistics of a TLD, registrar or DNS provider, the NetAPI Top 1M popularity ranking,
+    domain / IP lookups (a free NetAPI account is enough, 50 a day) and, with a plan, download links for domain lists.
 
     One operation per method (`/api-json/<method>`), built for GPT Actions and other OpenAPI-driven tools. The
-    free operations need no sign-in; a signed-in NetAPI account raises the request limits, a plan unlocks the
-    lookups and downloads. Errors are JSON: `{"error": {"code": "...", "message": "..."}}` with the matching HTTP
-    status (400 bad parameter, 401 sign-in needed, 403 plan needed, 404 not found, 429 limit reached with
+    free operations need no sign-in; a signed-in NetAPI account raises the request limits and opens the lookups
+    (50 a day on a free account), a plan raises the limits further and unlocks the downloads.
+    Errors are JSON: `{"error": {"code": "...", "message": "..."}}` with the matching HTTP
+    status (400 bad parameter, 401 sign-in needed, 403 wrong token or plan needed, 404 not found, 429 limit reached with
     `retry_after` seconds). Full reference: https://netapi.com/help/api/#json-api
   contact:
     name: NetAPI support
@@ -183,7 +184,7 @@ paths:
           schema: { type: integer, minimum: 0, maximum: 999, default: 0 }
       responses:
         '200':
-          description: Top domains of the TLD
+          description: Top websites of the country
           content:
             application/json:
               schema:
@@ -378,7 +379,9 @@ paths:
         dns_alias (all domains using a DNS provider, alias from getDnsProviderInfo) or registrar_id (all domains of a registrar, id from
         getRegistrarInfo). Lists and datasets are separate files: list = domain names only (zone lists with any plan), dataset = one row per domain with
         nameservers, hostname, hosting IP and its country, emails and phone numbers (registrar datasets: registration and expiry dates
-        instead of nameservers and hostname; Plus or Pro plan). Every file by DNS provider or by registrar needs Plus or Pro, the list too. Give the user the returned URL; the file itself is not read through this API.
+        instead of nameservers and hostname; Plus or Pro plan). Zone datasets also carry the registration and expiry dates and the registrar,
+        every dataset ends with netapi_rank (NetAPI Top 1M position), and the answer names the columns of the file in columns.
+        Every file by DNS provider or by registrar needs Plus or Pro, the list too. Give the user the returned URL; the file itself is not read through this API.
       parameters:
         - name: zone_tld
           in: query
@@ -417,6 +420,16 @@ paths:
                   file_name: { type: string }
                   size_bytes: { type: integer }
                   file_date: { type: string }
+                  format: { type: string, description: "CSV, gzip or CSV, plain text" }
+                  dataset_type: { type: string, enum: [list, dataset] }
+                  columns: { type: array, items: { type: string }, description: "Column names of the file, read from its header line" }
+                  filter_type: { type: string, enum: [active, new, deleted] }
+                  zone_tld: { type: string, description: Present for a zone file }
+                  dns_alias: { type: string, description: Present for a file by DNS provider }
+                  dns_provider: { type: string, description: Present for a file by DNS provider }
+                  registrar_id: { type: integer, description: Present for a file by registrar }
+                  registrar: { type: string, description: Present for a file by registrar }
+                  note: { type: string }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }

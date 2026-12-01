@@ -16,11 +16,11 @@ GET https://netapi.com/api2/?method=lookup-ip&ip={ip}&token={token}[&limit={1-10
 |---|---|---|
 | `ip` | yes | IPv4 address, e.g. `172.67.69.160`. Maximum length 99 characters. |
 | `token` | yes | Your API token |
-| `limit` | no | Domains per request, 1 to 1000. Default 100. |
+| `limit` | no | Domains per request, 1 to 1000 (1 to 100 on a free account). Default 100. |
 | `page` | no | Page of `limit` domains, from 1. Pages reach up to the first 1,000 domains of the address. |
 | `fields` | no | `full` adds six columns after `dns2` (see below). |
 
-**Order.** Without `limit`, `page` or `fields` the domains come by zone and name (the order this method always had). With any of them, the most popular domains come first (NetAPI Top 1M rank, then Majestic rank) when the address hosts up to 1,000 domains; above that the zone with most domains on the address comes first, names in order inside a zone.
+**Order.** Without `limit`, `page` or `fields` the domains come by zone and name (the order this method always had). With any of them, the most popular domains come first (NetAPI Top 1M rank, then Majestic rank) when the address hosts up to 1,000 domains; above that the zone with most domains on the address comes first, names in order inside a zone. On a free account the answer always has this second order, with or without the parameters.
 
 ## Response
 
@@ -68,9 +68,11 @@ If no domain is known for the IP, or the page is past the last domain, the respo
 |---|---|
 | 401 | `401 Unauthorized: Missing user token.` |
 | 403 | `403 Forbidden: Incorrect token.` |
+| 403 | `403 Forbidden: Payment under review. Access is enabled after a manual check (usually 2-6 hours).` |
+| 429 | `429 Too Many Requests: Daily limit of N requests reached for this method group; resets at 00:00 UTC. Upgrade your plan for higher limits.` or `429 Too Many Requests: Too many requests: limit of N per minute for this method group.` Both come with a `Retry-After` header, see [request limits](../README.md#request-limits) |
 | 405 | `405 Method Not Allowed: Missing IP.` |
 | 405 | `405 Method Not Allowed: IP address is too long.` |
-| 503 | `503 Service Unavailable: The lookup is not available at the moment, please try again in a few minutes.` (with `limit`, `page` or `fields`, when the index cannot be read) |
+| 503 | `503 Service Unavailable: The lookup is not available at the moment, please try again in a few minutes.` (the index cannot be read. Sent for requests with `limit`, `page` or `fields`, and for every request of a free account) |
 
 ## Examples
 

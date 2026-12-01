@@ -4,7 +4,7 @@ Returns every DNS provider for which NetAPI builds a domain list, with the alias
 
 - **Authentication:** none
 - **Parameters:** none
-- **Response:** plain CSV with a header row, about 160 lines
+- **Response:** plain CSV with a header row, about 700 lines
 
 ## Request
 

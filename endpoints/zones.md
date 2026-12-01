@@ -6,7 +6,7 @@ Use it to discover valid `zone_tld` values for [`download`](download.md) and [`c
 
 - **Authentication:** none
 - **Parameters:** none
-- **Response:** plain CSV with a header row, about 1,500 lines
+- **Response:** plain CSV with a header row, about 1,600 lines
 
 ## Request
 

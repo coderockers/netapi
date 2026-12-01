@@ -35,7 +35,7 @@ Rows are sorted by ascending rank.
 
 ## How the ranking is built
 
-The list merges several public popularity signals — link-graph / SEO authority and traffic-oriented signals such as DNS query popularity and real-user Chrome experience data — with reciprocal rank fusion (RRF), so no single noisy source dominates the result. Hostnames are reduced to registered domains using NetAPI's TLD map. The outcome is a synthetic popularity approximation, not a measurement of page views. The full description is on the [landing page](https://netapi.com/top-1-mln-websites/).
+The list merges several public popularity signals — link-graph / SEO authority and traffic-oriented signals such as DNS query popularity and real-user Chrome experience data — with reciprocal rank fusion (RRF), so no single noisy source dominates the result. Hostnames are reduced to their registrable domains and checked against the domain zones NetAPI tracks. Domains registered less than 30 days ago are left out. The outcome is a synthetic popularity approximation, not a measurement of page views. The full description is on the [landing page](https://netapi.com/top-1-mln-websites/).
 
 ## Examples
 

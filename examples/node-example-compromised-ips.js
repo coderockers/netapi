@@ -3,8 +3,8 @@
 // The addresses were caught attacking NetAPI Nightwatch, NetAPI's own honeypot network.
 // The feed is free, needs no token and is rebuilt every hour. Each line is one JSON
 // object: ip, first_seen, last_seen, category (A infection attempt, B password guessing,
-// C exploit), top_threat, threats (type, name, family, cve, mitre, first, last, days),
-// country, asn, as_name, sensors.
+// C exploit, D form spam), top_threat, threats (type, name, family, cve, mitre, first,
+// last, days), country, asn, as_name, sensors.
 //
 // The response is streamed line by line, nothing is buffered in memory.
 //

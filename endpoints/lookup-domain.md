@@ -73,6 +73,8 @@ If the domain is not in the database the response body is the text `NOT FOUND` w
 |---|---|
 | 401 | `401 Unauthorized: Missing user token.` |
 | 403 | `403 Forbidden: Incorrect token.` |
+| 403 | `403 Forbidden: Payment under review. Access is enabled after a manual check (usually 2-6 hours).` |
+| 429 | `429 Too Many Requests: Daily limit of N requests reached for this method group; resets at 00:00 UTC. Upgrade your plan for higher limits.` or `429 Too Many Requests: Too many requests: limit of N per minute for this method group.` Both come with a `Retry-After` header, see [request limits](../README.md#request-limits) |
 | 405 | `405 Method Not Allowed: Missing domain name.` |
 | 405 | `405 Method Not Allowed: Invalid domain zone.` — the TLD is not a supported zone |
 | 405 | `405 Method Not Allowed: Domain name is too long.` |
@@ -83,9 +85,12 @@ cURL:
 
 ```bash
 curl "https://netapi.com/api2/?method=lookup-domain&domain=example.com&token=YOUR_API_TOKEN"
+
+# the same with the eight extra fields (registrar name, DNS provider, network, domains on the IP, Top 1M rank, last seen)
+curl "https://netapi.com/api2/?method=lookup-domain&domain=example.com&fields=full&token=YOUR_API_TOKEN"
 ```
 
-Python:
+Python (reads the 11-field row and the 19-field row of `fields=full`):
 
 ```python
 import csv
@@ -93,10 +98,13 @@ import requests
 
 FIELDS = ["url", "dns1", "dns2", "hostname", "ip", "ip_country",
           "registered_at", "expiring_at", "registrar_id", "whois_checked_at", "compromised"]
+FULL_FIELDS = ["registrar", "dns_provider", "dns_provider_domains", "asn", "network",
+               "ip_domains", "top1m_rank", "last_seen"]
 
 resp = requests.get(
     "https://netapi.com/api2/",
-    params={"method": "lookup-domain", "domain": "example.com", "token": "YOUR_API_TOKEN"},
+    params={"method": "lookup-domain", "domain": "example.com", "token": "YOUR_API_TOKEN",
+            "fields": "full"},  # leave "fields" out for the 11-field row
     timeout=30,
 )
 resp.raise_for_status()
@@ -104,8 +112,9 @@ resp.raise_for_status()
 if resp.text.strip() == "NOT FOUND":
     print("not in database")
 else:
-    row = next(csv.reader([resp.text.strip()]))
-    print(dict(zip(FIELDS, row)))
+    row = next(csv.reader([resp.text.strip()]))  # csv handles the quoted fields of fields=full
+    names = FIELDS + FULL_FIELDS if len(row) > len(FIELDS) else FIELDS
+    print(dict(zip(names, row)))
 ```
 
 ## Notes

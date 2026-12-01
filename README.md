@@ -43,11 +43,11 @@ All requests go to `https://netapi.com/api2/` and select the operation with the 
 
 | Method | Description | Docs |
 |---|---|---|
-| `download` | Domain list or dataset for one zone or all zones; all active or only new domains | [download.md](endpoints/download.md) |
+| `download` | Domain list or dataset for one zone or all zones: all active domains, only the new ones or, as a list, the deleted ones | [download.md](endpoints/download.md) |
 | `download-dns` | Domains that use a given DNS provider | [download-dns.md](endpoints/download-dns.md) |
 | `download-whois` | Domains registered with a given registrar, with registration and expiration dates | [download-whois.md](endpoints/download-whois.md) |
 
-### Lookups (token + active plan)
+### Lookups (token, a free account gets 50 a day)
 
 | Method | Description | Docs |
 |---|---|---|
@@ -80,7 +80,7 @@ The same data as JSON documents, for integrations and AI tools: `GET https://net
 
 ### MCP server for AI assistants
 
-`https://mcp.netapi.com/mcp` exposes the JSON API as tools for Claude, ChatGPT, Cursor and any other MCP client: 9 free tools (compromised check, new-domain search, TLD / registrar / DNS-provider statistics, Top 1M ranks, zone list) and, with a plan, domain and IP lookups and download links. Sign in with a NetAPI account through the standard MCP OAuth flow, or use `/mcp/public` without an account (free tools only). Listed in the MCP Registry as `com.netapi/mcp` and in the [ChatGPT plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6aba38a3e0248191a954e7f73e0e6edd). Docs: [netapi.com/help/mcp/](https://netapi.com/help/mcp/), source and client setup: [coderockers/netapi-mcp](https://github.com/coderockers/netapi-mcp).
+`https://mcp.netapi.com/mcp` exposes the JSON API as tools for Claude, ChatGPT, Cursor and any other MCP client: 9 free tools (compromised check, new-domain search, TLD / registrar / DNS-provider statistics, Top 1M ranks, zone list) and, with a NetAPI account, domain and IP lookups (50 a day on a free account). Download links need a plan. Sign in with a NetAPI account through the standard MCP OAuth flow, or use `/mcp/public` without an account (free tools only). Listed in the MCP Registry as `com.netapi/mcp` and in the [ChatGPT plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6aba38a3e0248191a954e7f73e0e6edd). Docs: [netapi.com/help/mcp/](https://netapi.com/help/mcp/), source and client setup: [coderockers/netapi-mcp](https://github.com/coderockers/netapi-mcp).
 
 ### Free datasets outside `/api2/`
 
@@ -111,11 +111,11 @@ Keep your token private: it identifies your account, and every request made with
 | Parameter | Values | Used by |
 |---|---|---|
 | `dataset_type` | `list` — one domain per line · `dataset` — domain plus metadata | `download`, `download-dns`, `download-whois` |
-| `filter_type` | `active` — all currently registered domains · `new` — domains first seen in the last 24 hours | `download` |
+| `filter_type` | `active` — all currently registered domains · `new` — domains first seen in the last 24 hours · `deleted` — domains that dropped out of the zone in the last 24 hours (lists only) | `download` |
 | `format` | `plain` — uncompressed CSV instead of `.csv.gz` | `download`, `download-dns`, `download-whois` |
 | `token` | your API token | see Authentication |
 
-`new` is available only for zones that are fully refreshed daily (`isUpdatedDaily=1` in `zones`). Other zones support `active` only.
+`new` is available only for zones that are fully refreshed daily (`isUpdatedDaily=1` in `zones`). Other zones support `active` only. `deleted` is available as a list (`dataset_type=list`) for the daily zones whose registry publishes the complete zone every day, see [download.md](endpoints/download.md).
 
 ---
 
@@ -171,14 +171,15 @@ Errors are returned as a short plain-text message with a matching HTTP status co
 |---|---|---|
 | 401 | `401 Unauthorized: Missing user token.` | `token` is missing on an endpoint that requires it |
 | 403 | `403 Forbidden: Incorrect token.` | the token does not belong to any account |
-| 403 | `403 Forbidden: No active/paid plan.` | download or lookup requested without an active subscription |
+| 403 | `403 Forbidden: Payment under review. Access is enabled after a manual check (usually 2-6 hours).` | the first payment of the account is still being checked |
+| 403 | `403 Forbidden: No active/paid plan.` | download requested without an active plan |
 | 403 | `403 Forbidden: Your current plan does not allow downloading of detailed datasets.` | `dataset_type=dataset` on the Basic plan |
 | 403 | `403 Forbidden: Your current plan does not allow downloading of domains by DNS provider (Plus or Pro required).` (or `by registrar`) | `download-dns` / `download-whois` lists on the Basic plan |
 | 404 | `404 Not Found: File not found. …` | the requested file is not on the server (for example, a zone that has no `new` list yet) |
 | 405 | `405 Method Not Allowed: Missing API method.` | `method` is missing |
 | 405 | `405 Method Not Allowed: Unsupported method (…).` | unknown `method` |
 | 405 | `405 Method Not Allowed: Missing …` / `Invalid …` | a required parameter is missing or has an unknown value |
-| 429 | `429 Too Many Requests: limit of N requests per minute / per day …` | a request limit of your plan is reached; the `Retry-After` header says when to retry (see [Request limits](#request-limits)) |
+| 429 | `429 Too Many Requests: Daily limit of N requests reached for this method group; resets at 00:00 UTC. Upgrade your plan for higher limits.` or `429 Too Many Requests: Too many requests: limit of N per minute for this method group.` | a request limit of your account is reached; the `Retry-After` header says when to retry (see [Request limits](#request-limits)) |
 
 Each endpoint page lists the exact messages it can return.
 
@@ -196,7 +197,7 @@ Limits are counted per account (per IP address without a token) and reset at 00:
 | Plus | 80 / min | 80 / min | 80 / min | 3,000 / day, 5,000 rows | 3,000 / day | 1,000 / day |
 | Pro | 150 / min | 150 / min | 150 / min | 10,000 / day, 5,000 rows | 10,000 / day | 3,000 / day |
 
-Accounts younger than 48 hours have lower daily caps.
+`top-websites` and `top-1m` return at most 100 rows per request without a token and 1,000 with one. Accounts younger than 48 hours have lower daily caps.
 
 ---
 
@@ -220,7 +221,7 @@ Accounts younger than 48 hours have lower daily caps.
 | [examples/node-example-compromised-ips.js](examples/node-example-compromised-ips.js) | the same in Node.js 18+ |
 | [examples/go-example-compromised-ips.go](examples/go-example-compromised-ips.go) | the same in Go (`go run examples/go-example-compromised-ips.go`) |
 | [examples/php-example-compromised-ips.php](examples/php-example-compromised-ips.php) | the same in PHP |
-| [examples/curl-example-json.sh](examples/curl-example-json.sh) | JSON API: compromised check, new-domain search, domain lookup with cURL |
+| [examples/curl-example-json.sh](examples/curl-example-json.sh) | JSON API with cURL: one request for every method |
 | [examples/python-example-json.py](examples/python-example-json.py) | JSON API in Python (standard library) |
 | [examples/node-example-json.js](examples/node-example-json.js) | JSON API in Node.js 18+ |
 | [examples/go-example-json.go](examples/go-example-json.go) | JSON API in Go (`go run examples/go-example-json.go`) |

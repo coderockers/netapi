@@ -66,7 +66,7 @@ paths:
         | `download` | `zone_tld`, `dataset_type`, `filter_type`, `token` | `format` | token + plan |
         | `download-dns` | `dns_alias`, `dataset_type`, `token` | `format` | token + Plus or Pro plan |
         | `download-whois` | `registrar_id`, `dataset_type`, `token` | `format` | token + Plus or Pro plan |
-        | `lookup-domain` | `domain`, `token` | — | token (free account: 50 lookups a day) |
+        | `lookup-domain` | `domain`, `token` | `fields=full` | token (free account: 50 lookups a day) |
         | `lookup-ip` | `ip`, `token` | `limit` (1-1000, default 100; up to 100 on a free account), `page`, `fields=full` | token (free account: 50 lookups a day) |
         | `compromised` | `dataset_type` (`ip`, `url`, `ip-all`, `url-all`) | `format`; IP lists also `window`, `category`, `threat`, `country`, `country_not`, `min_sensors`; the live domain list also `sinkholes` | none |
         | `compromised-zone` | `zone_tld` | — | none |
@@ -133,10 +133,13 @@ paths:
           description: |
             `download` only. `active` — all registered domains; `new` — domains
             first seen in the last 24 hours. `new` exists only for zones with
-            `isUpdatedDaily=1` (fully refreshed daily).
+            `isUpdatedDaily=1` (fully refreshed daily). `deleted` — domains that
+            were in the zone the day before and have dropped out of it, with
+            `dataset_type=list` only and only for the daily zones whose registry
+            publishes the complete zone every day.
           schema:
             type: string
-            enum: [active, new]
+            enum: [active, new, deleted]
         - name: dns_alias
           in: query
           required: false
@@ -170,7 +173,7 @@ paths:
         - name: limit
           in: query
           required: false
-          description: "`lookup-ip` only. Domains per request, 1-1000, default 100."
+          description: "`lookup-ip` only. Domains per request, 1-1000 (1-100 on a free account), default 100."
           schema:
             type: integer
             minimum: 1
@@ -299,7 +302,7 @@ paths:
                 lookupDomain:
                   summary: lookup-domain
                   value: |
-                    example.com,ns1.example.com,ns2.example.com,web1.example.com,203.0.113.10,US,2015-08-14,2027-08-13,146,2026-09-30
+                    example.com,ns1.example.com,ns2.example.com,web1.example.com,203.0.113.10,US,2015-08-14,2027-08-13,146,2026-09-30,
                 lookupIp:
                   summary: lookup-ip
                   value: |
@@ -339,6 +342,7 @@ paths:
           description: |
             One of:
             * `403 Forbidden: Incorrect token.`
+            * `403 Forbidden: Payment under review. Access is enabled after a manual check (usually 2-6 hours).`
             * `403 Forbidden: No active/paid plan.`
             * `403 Forbidden: Your current plan does not allow downloading of detailed datasets.`
             * `403 Forbidden: Your current plan does not allow downloading of domains by DNS provider (Plus or Pro required).` (`download-dns`; `by registrar` for `download-whois`)
@@ -347,7 +351,7 @@ paths:
               schema:
                 type: string
         '404':
-          description: "`404 Not Found: File not found. Please contact the server administrator.` — the requested file does not exist (e.g. `new` for a zone with `isUpdatedDaily=0`)."
+          description: "`404 Not Found: File not found. Please contact the server administrator.` — the requested file does not exist (e.g. `new` for a zone with `isUpdatedDaily=0`). For `filter_type=deleted` also `404 Not Found: No deleted-domains list is available for this zone today.`"
           content:
             text/plain:
               schema:
@@ -359,13 +363,26 @@ paths:
             `405 Method Not Allowed: Unsupported method (x).`,
             `405 Method Not Allowed: Invalid zone tld.`,
             `405 Method Not Allowed: Missing dataset type.`,
+            `405 Method Not Allowed: Deleted domains are available as lists only (dataset_type=list).`,
+            `405 Method Not Allowed: Deleted lists are available only for zones whose registry publishes the complete zone daily.`,
             `405 Method Not Allowed: Invalid category: use A, B, C or D, separated by commas.`
           content:
             text/plain:
               schema:
                 type: string
+        '429':
+          description: |
+            A request limit of the account is reached (downloads and lookups). One of:
+            * `429 Too Many Requests: Daily limit of N requests reached for this method group; resets at 00:00 UTC. Upgrade your plan for higher limits.`
+            * `429 Too Many Requests: Too many requests: limit of N per minute for this method group.`
+
+            The `Retry-After` header says when to retry.
+          content:
+            text/plain:
+              schema:
+                type: string
         '503':
-          description: "`503 Service Unavailable: The list is being rebuilt, try again in a few minutes.` (compromised IP lists with threat data, rare)"
+          description: "`503 Service Unavailable: The list is being rebuilt, try again in a few minutes.` (compromised lists with threat data, rare) or `503 Service Unavailable: The lookup is not available at the moment, please try again in a few minutes.` (`lookup-ip`, rare)"
           content:
             text/plain:
               schema:
@@ -392,7 +409,7 @@ paths:
         | `me` | — | — | token |
         | `lookup-domain` | `domain` | — | token (free account: 50 lookups a day) |
         | `lookup-ip` | `ip` | `limit` (1-1000, default 100), `page` | token (free account: 50 lookups a day, first 100 domains) |
-        | `download-url` | `zone_tld`, `dataset_type`, `filter_type` | `format` | token + plan (datasets: Plus+) |
+        | `download-url` | one of `zone_tld`, `dns_alias`, `registrar_id`, and `dataset_type` | `filter_type` (zones only, default `active`), `format` | token + plan (datasets and every file by DNS provider or registrar: Plus or Pro) |
 
         A token (Bearer header or `token`) raises the limits of the free methods. `source` tags the caller
         (`mcp`, `gpt`) in the usage log.
@@ -572,7 +589,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/JsonError'
         '403':
-          description: Incorrect token, no active plan, or a plan too low for datasets.
+          description: Incorrect token, no active plan, or a plan too low (datasets and the files by DNS provider or registrar need Plus or Pro).
           content:
             application/json:
               schema:

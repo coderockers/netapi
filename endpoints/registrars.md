@@ -4,7 +4,7 @@ Returns every registrar NetAPI has identified from WHOIS/RDAP data, with the num
 
 - **Authentication:** none
 - **Parameters:** none
-- **Response:** plain CSV with a header row, about 4,200 lines
+- **Response:** plain CSV with a header row, one line per registrar (the accreditations of one brand are pooled into one line)
 
 ## Request
 
@@ -61,6 +61,6 @@ for row in csv.DictReader(io.StringIO(resp.text)):
 
 ## Notes
 
-- The same legal entity may appear more than once under slightly different WHOIS spellings; each spelling has its own ID and its own domain list.
+- Accreditations of one brand (for example the numbered Gname or DropCatch entities) are pooled under one registrar: the list holds one row for the brand with the total of all its accreditations, and `download-whois` with the ID of a pooled accreditation answers 301 to the brand's ID.
 - `total` is recalculated daily. The counts in the example above are illustrative.
 - Every registrar has a landing page with daily statistics and abuse figures, e.g. [netapi.com/whois-godaddy-com-llc/](https://netapi.com/whois-godaddy-com-llc/); see the [registrars overview](https://netapi.com/whois-providers/) and the [API reference](https://netapi.com/help/api/#whois-registrars).
