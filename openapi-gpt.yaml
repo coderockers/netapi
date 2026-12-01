@@ -326,7 +326,7 @@ paths:
           schema: { type: string, example: example.com }
       responses:
         '200':
-          description: Domain data - dns, dns_provider (name, page, domains), hostname, ip, ip_country, network (asn, name), ip_domains (domains on the same IP), registered_on, expires_on, registrar, in_compromised_feed (found false when the domain is not in the dataset)
+          description: Domain data - dns, dns_provider (name, page, domains), hostname, ip, ip_country, network (asn, name), ip_domains (domains on the same IP), registered_on, expires_on, registrar, in_compromised_feed, top1m_rank (found false when the domain is not in the dataset)
           content:
             application/json:
               schema: { type: object, additionalProperties: true }

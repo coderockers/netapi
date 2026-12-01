@@ -15,6 +15,7 @@ GET https://netapi.com/api2/?method=lookup-domain&domain={domain}&token={token}
 |---|---|---|
 | `domain` | yes | Registered domain name, e.g. `example.com`. Pass the bare domain — no scheme, path or subdomain (anything else is looked up literally and returns `NOT FOUND`). The last label must be a zone listed in [`zones`](zones.md). Maximum length 199 characters. |
 | `token` | yes | Your API token |
+| `fields` | no | `full` appends eight more fields to the row (see below). Without it the row is the eleven fields, unchanged. |
 
 ## Response
 
@@ -41,6 +42,27 @@ Example (illustrative values):
 
 ```
 example.com,ns1.example.com,ns2.example.com,web1.example.com,203.0.113.10,US,2015-08-14,2027-08-13,146,2026-10-20,
+```
+
+With `fields=full` eight fields follow `compromised`:
+
+```
+...,compromised,registrar,dns_provider,dns_provider_domains,asn,network,ip_domains,top1m_rank,last_seen
+```
+
+| Field | Description |
+|---|---|
+| `registrar` | Registrar name. |
+| `dns_provider`, `dns_provider_domains` | DNS provider behind the nameservers and the number of domains on it; empty if unknown. |
+| `asn`, `network` | AS number and name of the network that announces the server IP. |
+| `ip_domains` | Number of domains on the same IP. |
+| `top1m_rank` | Position in the [NetAPI Top 1M](https://netapi.com/top-1-mln-websites/); empty outside the list. |
+| `last_seen` | Date the domain was last seen in its zone, `YYYY-MM-DD`. |
+
+A field that contains a comma or a space is quoted. Example:
+
+```
+github.com,dns1.p08.nsone.net,dns2.p08.nsone.net,lb-140-82-121-3-fra.github.com,140.82.121.3,DE,2007-10-09,2028-10-09,292,2026-11-17,,MarkMonitor,"IBM NS1",3556040,36459,"GitHub, Inc.",7963,11,2026-12-01
 ```
 
 If the domain is not in the database the response body is the text `NOT FOUND` with HTTP status 200.
