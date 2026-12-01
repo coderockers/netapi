@@ -75,7 +75,7 @@ The same data as JSON documents, for integrations and AI tools: `GET https://net
 | `registrar-info`, `dns-provider-info` | Size, rank, abuse rate / market share of a registrar or DNS provider | none |
 | `zones` | Every zone with its figures | none |
 | `me` | Account, plan and limits behind the token | token |
-| `lookup-domain`, `lookup-ip` | JSON twins of the lookups above | token + plan |
+| `lookup-domain`, `lookup-ip` | JSON twins of the lookups above; the domain lookup also names the DNS provider, the network (AS) of the server and the number of domains on its IP | token (free account: 50 lookups a day) |
 | `download-url` | A 24-hour download link instead of the file | token + plan |
 
 ### MCP server for AI assistants

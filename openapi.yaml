@@ -390,8 +390,8 @@ paths:
         | `dns-provider-info` | `q` (alias, name or nameserver root) | — | none |
         | `zones` | — | `min_domains`, `cctld` | none |
         | `me` | — | — | token |
-        | `lookup-domain` | `domain` | — | token + plan |
-        | `lookup-ip` | `ip` | `limit` (1-1000, default 100), `page` | token + plan |
+        | `lookup-domain` | `domain` | — | token (free account: 50 lookups a day) |
+        | `lookup-ip` | `ip` | `limit` (1-1000, default 100), `page` | token (free account: 50 lookups a day, first 100 domains) |
         | `download-url` | `zone_tld`, `dataset_type`, `filter_type` | `format` | token + plan (datasets: Plus+) |
 
         A token (Bearer header or `token`) raises the limits of the free methods. `source` tags the caller
