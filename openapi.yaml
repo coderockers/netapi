@@ -42,7 +42,7 @@ tags:
   - name: downloads
     description: Full CSV downloads (token + active plan)
   - name: lookups
-    description: Single-domain and single-IP lookups (token + active plan)
+    description: Single-domain and single-IP lookups (token; a free account is enough, 50 a day)
   - name: threat-intelligence
     description: Free compromised-IP feed (NetAPI Nightwatch honeypot network, hourly) and compromised-domain feed (daily)
   - name: free-datasets
@@ -64,10 +64,10 @@ paths:
         | `dns` | — | — | none |
         | `registrars` | — | — | none |
         | `download` | `zone_tld`, `dataset_type`, `filter_type`, `token` | `format` | token + plan |
-        | `download-dns` | `dns_alias`, `dataset_type`, `token` | `format` | token + plan |
-        | `download-whois` | `registrar_id`, `dataset_type`, `token` | `format` | token + plan |
-        | `lookup-domain` | `domain`, `token` | — | token + plan |
-        | `lookup-ip` | `ip`, `token` | `limit` (1-1000, default 100), `page`, `fields=full` | token + plan |
+        | `download-dns` | `dns_alias`, `dataset_type`, `token` | `format` | token + Plus or Pro plan |
+        | `download-whois` | `registrar_id`, `dataset_type`, `token` | `format` | token + Plus or Pro plan |
+        | `lookup-domain` | `domain`, `token` | — | token (free account: 50 lookups a day) |
+        | `lookup-ip` | `ip`, `token` | `limit` (1-1000, default 100; up to 100 on a free account), `page`, `fields=full` | token (free account: 50 lookups a day) |
         | `compromised` | `dataset_type` (`ip`, `url`, `ip-all`, `url-all`) | `format`; IP lists also `window`, `category`, `threat`, `country`, `country_not`, `min_sensors`; the live domain list also `sinkholes` | none |
         | `compromised-zone` | `zone_tld` | — | none |
 
@@ -289,13 +289,13 @@ paths:
                 zoneDataset:
                   summary: download, dataset_type=dataset
                   value: |
-                    url,majestic_rank,dns1,dns2,hostname,emails,phones,ip,ip_country,registered_at,expiring_at,registrar,whois_checked_at
-                    example.net,8421,ns1.example.net,ns2.example.net,web1.example.net,"info@example.net,sales@example.net",+1-202-555-0143,203.0.113.10,US,2015-08-14,2027-08-13,"GoDaddy.com, LLC",2026-09-30
+                    url,majestic_rank,dns1,dns2,hostname,emails,phones,ip,ip_country,registered_at,expiring_at,registrar,whois_checked_at,netapi_rank
+                    example.net,8421,ns1.example.net,ns2.example.net,web1.example.net,"info@example.net,sales@example.net",+1-202-555-0143,203.0.113.10,US,2015-08-14,2027-08-13,"GoDaddy.com, LLC",2026-09-30,15204
                 registrarDataset:
                   summary: download-whois, dataset_type=dataset
                   value: |
-                    registrar,url,registered_at,expiring_at,majestic_rank,emails,phones,ip,ip_country
-                    "GoDaddy.com, LLC",themis.abogado,2025-03-12,2027-03-12,,info@themis.abogado,,34.174.62.87,US
+                    registrar,url,registered_at,expiring_at,majestic_rank,emails,phones,ip,ip_country,netapi_rank
+                    "GoDaddy.com, LLC",themis.abogado,2025-03-12,2027-03-12,,info@themis.abogado,,34.174.62.87,US,
                 lookupDomain:
                   summary: lookup-domain
                   value: |
@@ -341,6 +341,7 @@ paths:
             * `403 Forbidden: Incorrect token.`
             * `403 Forbidden: No active/paid plan.`
             * `403 Forbidden: Your current plan does not allow downloading of detailed datasets.`
+            * `403 Forbidden: Your current plan does not allow downloading of domains by DNS provider (Plus or Pro required).` (`download-dns`; `by registrar` for `download-whois`)
           content:
             text/plain:
               schema:

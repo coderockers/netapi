@@ -99,7 +99,8 @@ https://netapi.com/api2/?method=lookup-domain&domain=example.com&token=YOUR_API_
 ```
 
 - `zones`, `dns`, `registrars`, `compromised`, `compromised-zone` and the Top 1M CSV need no token.
-- `lookup-domain`, `lookup-ip`, `download`, `download-dns` and `download-whois` need a valid token **and an active paid plan**. Detailed datasets (`dataset_type=dataset`) require the Plus plan or higher; the Basic plan covers domain lists only. See [Plans](https://netapi.com/plans/).
+- `lookup-domain` and `lookup-ip` need a valid token; a free account is enough (50 lookups a day, an IP lookup returns the first 100 domains of the address), a plan raises the limits.
+- `download`, `download-dns` and `download-whois` need a valid token **and an active paid plan**. Detailed datasets (`dataset_type=dataset`) and every file by DNS provider or by registrar (`download-dns`, `download-whois`) require the Plus plan or higher; the Basic plan covers the zone lists only. See [Plans](https://netapi.com/plans/).
 
 Keep your token private: it identifies your account, and every request made with it is logged against that account.
 
@@ -131,19 +132,19 @@ Keep your token private: it identifies your account, and every request made with
 Zone datasets (`download`):
 
 ```
-url,majestic_rank,dns1,dns2,hostname,emails,phones,ip,ip_country,registered_at,expiring_at,registrar,whois_checked_at
+url,majestic_rank,dns1,dns2,hostname,emails,phones,ip,ip_country,registered_at,expiring_at,registrar,whois_checked_at,netapi_rank
 ```
 
 DNS-provider datasets (`download-dns`):
 
 ```
-url,majestic_rank,dns1,dns2,hostname,emails,phones,ip,ip_country
+url,majestic_rank,dns1,dns2,hostname,emails,phones,ip,ip_country,netapi_rank
 ```
 
 Registrar datasets (`download-whois`):
 
 ```
-registrar,url,registered_at,expiring_at,majestic_rank,emails,phones,ip,ip_country
+registrar,url,registered_at,expiring_at,majestic_rank,emails,phones,ip,ip_country,netapi_rank
 ```
 
 | Column | Meaning |
@@ -158,6 +159,7 @@ registrar,url,registered_at,expiring_at,majestic_rank,emails,phones,ip,ip_countr
 | `registrar` | sponsoring registrar (legal entity name); empty where the registry publishes none |
 | `registered_at`, `expiring_at` | registration and expiration dates, `YYYY-MM-DD`; empty where the registry publishes none |
 | `whois_checked_at` | date of the latest WHOIS/RDAP check of the registration data, `YYYY-MM-DD` (zone datasets) |
+| `netapi_rank` | position in the [NetAPI Top 1M](https://netapi.com/top-1-mln-websites/) (1 = most popular), integer; empty if the domain is not in the list; the last column of every dataset |
 
 ---
 
@@ -171,6 +173,7 @@ Errors are returned as a short plain-text message with a matching HTTP status co
 | 403 | `403 Forbidden: Incorrect token.` | the token does not belong to any account |
 | 403 | `403 Forbidden: No active/paid plan.` | download or lookup requested without an active subscription |
 | 403 | `403 Forbidden: Your current plan does not allow downloading of detailed datasets.` | `dataset_type=dataset` on the Basic plan |
+| 403 | `403 Forbidden: Your current plan does not allow downloading of domains by DNS provider (Plus or Pro required).` (or `by registrar`) | `download-dns` / `download-whois` lists on the Basic plan |
 | 404 | `404 Not Found: File not found. …` | the requested file is not on the server (for example, a zone that has no `new` list yet) |
 | 405 | `405 Method Not Allowed: Missing API method.` | `method` is missing |
 | 405 | `405 Method Not Allowed: Unsupported method (…).` | unknown `method` |
@@ -188,7 +191,7 @@ Limits are counted per account (per IP address without a token) and reset at 00:
 | Access | Free JSON methods | Statistics | Lists (`top-websites`, `top-1m`) | `search-new` | Lookups | Downloads |
 |---|---|---|---|---|---|---|
 | No token | 30 / min, 1,000 / day | 10 / min, 20 / day | 10 / min, 200 / day | 6 / min, 100 / day, 100 rows | — | — |
-| Token, no plan | 60 / min, 5,000 / day | 60 / min, 50 / day | 60 / min, 1,000 / day | 60 / min, 50 / day, 500 rows | — | — |
+| Token, no plan | 60 / min, 5,000 / day | 60 / min, 50 / day | 60 / min, 1,000 / day | 60 / min, 50 / day, 500 rows | 60 / min, 50 / day | — |
 | Basic | 60 / min | 60 / min | 60 / min | 500 / day, 1,000 rows | 1,000 / day | 300 / day |
 | Plus | 80 / min | 80 / min | 80 / min | 3,000 / day, 5,000 rows | 3,000 / day | 1,000 / day |
 | Pro | 150 / min | 150 / min | 150 / min | 10,000 / day, 5,000 rows | 10,000 / day | 3,000 / day |

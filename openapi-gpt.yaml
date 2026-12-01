@@ -318,7 +318,7 @@ paths:
     get:
       operationId: lookupDomain
       summary: Domain lookup - nameservers, IP, country, registration and expiration dates, registrar
-      description: Needs a NetAPI account with an active plan (any plan); without one the answer is 401 / 403 with a link to https://netapi.com/plans/ - tell the user how to get access instead of retrying.
+      description: Needs a NetAPI account; a free account is enough (50 lookups a day), a plan raises the limit. Without a token the answer is 401, at the limit 429 with a link to https://netapi.com/plans/ - tell the user how to get access instead of retrying.
       parameters:
         - name: domain
           in: query
@@ -375,9 +375,9 @@ paths:
       description: >-
         Source, exactly one of zone_tld (the domains of a zone or of all zones: active, new in the last 24 h, deleted in the last 24 h),
         dns_alias (all domains using a DNS provider, alias from getDnsProviderInfo) or registrar_id (all domains of a registrar, id from
-        getRegistrarInfo). Lists and datasets are separate files: list = domain names only (any plan), dataset = one row per domain with
+        getRegistrarInfo). Lists and datasets are separate files: list = domain names only (zone lists with any plan), dataset = one row per domain with
         nameservers, hostname, hosting IP and its country, emails and phone numbers (registrar datasets: registration and expiry dates
-        instead of nameservers and hostname; Plus or Pro plan). Give the user the returned URL; the file itself is not read through this API.
+        instead of nameservers and hostname; Plus or Pro plan). Every file by DNS provider or by registrar needs Plus or Pro, the list too. Give the user the returned URL; the file itself is not read through this API.
       parameters:
         - name: zone_tld
           in: query

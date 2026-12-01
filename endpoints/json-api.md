@@ -55,7 +55,7 @@ https://netapi.com/api-json/?method=tld-stats&tld=de
 |---|---|---|
 | `lookup-domain` | `domain` | `dns[]`, `hostname`, `ip`, `ip_country`, `registered_on`, `expires_on`, `registrar`, `whois_checked_on`, `in_compromised_feed` (listed in the compromised feed right now) (`found: false` when unknown) |
 | `lookup-ip` | `ip`; `limit` (1-1000, default 100), `page` | IPv4: `total`, `limit`, `page`, `pages`, `order` (`popularity` \| `zone`), `network` (`asn`, `name`), `country`, `subnet` (`network`, `domains`, `domains_capped` = the /24 count stopped at 1,000,000, `addresses`) and `domains[]` with `domain`, `hostname`, `dns[]`, `registrar`, `registered_on`, `expires_on`, `top1m_rank`, `in_compromised_feed`, `last_checked_on`. Up to 1,000 domains of an address, most popular first when it hosts up to 1,000 |
-| `download-url` | one of `zone_tld` (or `all-zones`), `dns_alias` (from `dns-provider-info`), `registrar_id` (from `registrar-info`); `dataset_type` = `list` \| `dataset`; `filter_type` = `active` \| `new` \| `deleted` (zones only, default `active`); `format` = `gz` \| `plain` | `download_url` valid 24 hours, `file_name`, `size_bytes`, `file_date`, `columns` — the same rules as [download](download.md), [download-dns](download-dns.md) and [download-whois](download-whois.md) (lists with any plan, datasets need Plus or Pro; deleted lists only for zones whose registry publishes the complete zone daily) |
+| `download-url` | one of `zone_tld` (or `all-zones`), `dns_alias` (from `dns-provider-info`), `registrar_id` (from `registrar-info`); `dataset_type` = `list` \| `dataset`; `filter_type` = `active` \| `new` \| `deleted` (zones only, default `active`); `format` = `gz` \| `plain` | `download_url` valid 24 hours, `file_name`, `size_bytes`, `file_date`, `columns` — the same rules as [download](download.md), [download-dns](download-dns.md) and [download-whois](download-whois.md) (zone lists with any plan; datasets and the files by DNS provider or registrar need Plus or Pro; deleted lists only for zones whose registry publishes the complete zone daily) |
 
 ## Request limits
 
@@ -64,7 +64,7 @@ Counted per account (per IP address without a token), reset at 00:00 UTC, shared
 | Access | Free methods | Statistics | `top-websites`, `top-1m` | `search-new` | Lookups | Downloads |
 |---|---|---|---|---|---|---|
 | No token | 30 / min, 1,000 / day | 10 / min, 20 / day | 10 / min, 200 / day | 6 / min, 100 / day, 100 rows | — | — |
-| Token, no plan | 60 / min, 5,000 / day | 60 / min, 50 / day | 60 / min, 1,000 / day | 60 / min, 50 / day, 500 rows | — | — |
+| Token, no plan | 60 / min, 5,000 / day | 60 / min, 50 / day | 60 / min, 1,000 / day | 60 / min, 50 / day, 500 rows | 60 / min, 50 / day | — |
 | Basic | 60 / min | 60 / min | 60 / min | 500 / day, 1,000 rows | 1,000 / day | 300 / day |
 | Plus | 80 / min | 80 / min | 80 / min | 3,000 / day, 5,000 rows | 3,000 / day | 1,000 / day |
 | Pro | 150 / min | 150 / min | 150 / min | 10,000 / day, 5,000 rows | 10,000 / day | 3,000 / day |

@@ -2,7 +2,7 @@
 
 Downloads every domain whose authoritative nameservers belong to a given DNS provider — for example all domains on Cloudflare, GoDaddy or Google nameservers — across all zones, as a list or as a detailed dataset.
 
-- **Authentication:** `token` + active paid plan. `dataset_type=dataset` requires the Plus plan or higher.
+- **Authentication:** `token` + active Plus or Pro plan, for the list and for the dataset.
 - **Response:** gzip-compressed CSV file (`.csv.gz`) with a header row; plain CSV with `format=plain`
 
 ## Request
@@ -33,8 +33,8 @@ example.org
 `dataset_type=dataset` — same columns as the zone datasets:
 
 ```
-url,majestic_rank,dns1,dns2,hostname,emails,phones,ip,ip_country
-example.com,1203,ada.ns.cloudflare.com,rob.ns.cloudflare.com,,"hello@example.com",,104.21.5.77,US
+url,majestic_rank,dns1,dns2,hostname,emails,phones,ip,ip_country,netapi_rank
+example.com,1203,ada.ns.cloudflare.com,rob.ns.cloudflare.com,,"hello@example.com",,104.21.5.77,US,2310
 ```
 
 Column descriptions: [download.md](download.md#dataset-columns). `dns1`/`dns2` point to the requested provider's nameservers.
@@ -47,6 +47,7 @@ Column descriptions: [download.md](download.md#dataset-columns). `dns1`/`dns2` p
 | 403 | `403 Forbidden: Incorrect token.` |
 | 403 | `403 Forbidden: No active/paid plan.` |
 | 403 | `403 Forbidden: Your current plan does not allow downloading of detailed datasets.` |
+| 403 | `403 Forbidden: Your current plan does not allow downloading of domains by DNS provider (Plus or Pro required).` |
 | 405 | `405 Method Not Allowed: Missing DNS alias.` / `Invalid DNS alias.` |
 | 405 | `405 Method Not Allowed: Missing dataset type.` / `Invalid dataset type.` |
 | 404 | `404 Not Found: File not found. …` |

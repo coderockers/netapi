@@ -2,7 +2,7 @@
 
 Downloads every domain registered through a given registrar across all zones, as a list or as a dataset that includes the registration and expiration dates taken from WHOIS/RDAP.
 
-- **Authentication:** `token` + active paid plan. `dataset_type=dataset` requires the Plus plan or higher.
+- **Authentication:** `token` + active Plus or Pro plan, for the list and for the dataset.
 - **Response:** gzip-compressed CSV file (`.csv.gz`) with a header row; plain CSV with `format=plain`
 
 ## Request
@@ -33,9 +33,9 @@ abogada.abogado
 `dataset_type=dataset`:
 
 ```
-registrar,url,registered_at,expiring_at,majestic_rank,emails,phones,ip,ip_country
-"GoDaddy.com, LLC",themis.abogado,2025-03-12,2027-03-12,,info@themis.abogado,,34.174.62.87,US
-"GoDaddy.com, LLC",abogada.abogado,2024-12-21,2026-12-21,,law@law.law,,64.23.224.186,US
+registrar,url,registered_at,expiring_at,majestic_rank,emails,phones,ip,ip_country,netapi_rank
+"GoDaddy.com, LLC",themis.abogado,2025-03-12,2027-03-12,,info@themis.abogado,,34.174.62.87,US,
+"GoDaddy.com, LLC",abogada.abogado,2024-12-21,2026-12-21,,law@law.law,,64.23.224.186,US,
 ```
 
 ### Dataset columns
@@ -50,6 +50,7 @@ registrar,url,registered_at,expiring_at,majestic_rank,emails,phones,ip,ip_countr
 | `emails`, `phones` | Contact details found on the website, comma-separated inside one double-quoted field. |
 | `ip` | IP address of the web server. |
 | `ip_country` | Two-letter country code of the server IP. |
+| `netapi_rank` | Position in the NetAPI Top 1M (1 = most popular), integer; empty if the domain is not in the list. Always the last column. |
 
 Unlike the zone datasets, registrar datasets do not include nameservers or hostname.
 
@@ -61,6 +62,7 @@ Unlike the zone datasets, registrar datasets do not include nameservers or hostn
 | 403 | `403 Forbidden: Incorrect token.` |
 | 403 | `403 Forbidden: No active/paid plan.` |
 | 403 | `403 Forbidden: Your current plan does not allow downloading of detailed datasets.` |
+| 403 | `403 Forbidden: Your current plan does not allow downloading of domains by registrar (Plus or Pro required).` |
 | 405 | `405 Method Not Allowed: Missing Registrar ID.` / `Invalid Registrar ID.` |
 | 405 | `405 Method Not Allowed: Missing dataset type.` / `Invalid dataset type.` |
 | 404 | `404 Not Found: File not found. …` |

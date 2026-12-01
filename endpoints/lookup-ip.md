@@ -2,7 +2,7 @@
 
 Reverse-IP lookup: returns the domains whose websites resolved to the given IPv4 address at the last crawl, with their hostname and nameservers, and on request registrar, dates, Top 1M rank and compromised status.
 
-- **Authentication:** `token` + active paid plan (any plan)
+- **Authentication:** `token`. A free account is enough: 50 lookups a day and the first 100 domains of an address; a [plan](https://netapi.com/plans/) raises both (up to 1,000 domains).
 - **Response:** CSV rows, no header; plain text. 100 domains by default, up to 1,000 per request.
 - **Limits:** every request counts as one lookup in the [daily limit](../README.md#request-limits), whatever its size.
 
@@ -68,7 +68,6 @@ If no domain is known for the IP, or the page is past the last domain, the respo
 |---|---|
 | 401 | `401 Unauthorized: Missing user token.` |
 | 403 | `403 Forbidden: Incorrect token.` |
-| 403 | `403 Forbidden: No active/paid plan.` |
 | 405 | `405 Method Not Allowed: Missing IP.` |
 | 405 | `405 Method Not Allowed: IP address is too long.` |
 | 503 | `503 Service Unavailable: The lookup is not available at the moment, please try again in a few minutes.` (with `limit`, `page` or `fields`, when the index cannot be read) |
