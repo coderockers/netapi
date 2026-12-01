@@ -11,14 +11,14 @@ info:
     free operations need no sign-in; a signed-in NetAPI account raises the request limits, a plan unlocks the
     lookups and downloads. Errors are JSON: `{"error": {"code": "...", "message": "..."}}` with the matching HTTP
     status (400 bad parameter, 401 sign-in needed, 403 plan needed, 404 not found, 429 limit reached with
-    `retry_after` seconds). Full reference: https://netapi.com/help/api-json/
+    `retry_after` seconds). Full reference: https://netapi.com/help/api/#json-api
   contact:
     name: NetAPI support
     url: https://netapi.com/contact-us/
   termsOfService: https://netapi.com/tos/
 externalDocs:
   description: JSON API reference
-  url: https://netapi.com/help/api-json/
+  url: https://netapi.com/help/api/#json-api
 
 servers:
   - url: https://netapi.com
