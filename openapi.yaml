@@ -200,7 +200,8 @@ paths:
 
             `compromised` with `dataset_type=url|url-all`: `hosts` returns `0.0.0.0 domain` lines for hosts-based blockers.
             `compromised` with `dataset_type=url`: `csv` / `jsonl` return the live domain list with threat data
-            (`domain`, `threat_type`, `evidence`, `first_seen`, `last_seen`).
+            (`domain`, `threat_type`, `evidence`, `first_seen`, `last_seen`). `suricata` returns the live domain list and the
+            live IP list as one Suricata 8 ruleset (`.tar.gz`, rules and datasets), also at `/api2/netapi-suricata.tar.gz`.
 
             `compromised` with `dataset_type=ip|ip-all`: `plain` (default, one IP per line), `csv` / `jsonl` (one row or JSON
             object per address with threat data: `ip`, `first_seen`, `last_seen`, `category`, `top_threat`, `threats`,
@@ -208,7 +209,7 @@ paths:
             files) or `cidr` (addresses collapsed into CIDR blocks). Any other value returns the plain list.
           schema:
             type: string
-            enum: [plain, hosts, csv, jsonl, ipset, nftables, iptables, mikrotik, cidr]
+            enum: [plain, hosts, csv, jsonl, suricata, ipset, nftables, iptables, mikrotik, cidr]
         - name: sinkholes
           in: query
           required: false

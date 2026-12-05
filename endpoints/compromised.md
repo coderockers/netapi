@@ -76,6 +76,23 @@ ignored.
 | `https://netapi.com/api2/netapi-compromised-domains-short.txt` | `dataset_type=url&sinkholes=0&header=0` (without sinkholed domains) |
 | `https://netapi.com/api2/netapi-compromised-domains-short-hosts.txt` | `dataset_type=url&sinkholes=0&format=hosts&header=0` |
 
+### Suricata ruleset
+
+`https://netapi.com/api2/netapi-suricata.tar.gz` (also `dataset_type=url&format=suricata`): the live domain list and the
+live IP list as a Suricata 8 ruleset, rebuilt together with the lists.
+
+- Domains: DNS query, HTTP host, TLS and QUIC server name. A listed registrable domain also matches its subdomains, a
+  listed host (`login.example.com`) matches as it is. Malware domains held by sinkholes (`trojan-activity`) and phishing
+  domains (`social-engineering`) have rules of their own.
+- IPs: inbound traffic to `$HOME_NET` from an address of the live list, at most one alert per address an hour
+  (`misc-attack`).
+- Signature IDs 3520001-3529999. Needs Suricata 8.0 or newer (the `domain` and `to_lowercase` transforms).
+
+```
+suricata-update add-source netapi https://netapi.com/api2/netapi-suricata.tar.gz
+suricata-update
+```
+
 An IP address listed by mistake can be checked and removed by its owner on [netapi.com/compromised-ips/removal/](https://netapi.com/compromised-ips/removal/)
 (email confirmation, a new attack lists it again).
 
