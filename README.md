@@ -191,8 +191,8 @@ Limits are counted per account (per IP address without a token) and reset at 00:
 
 | Access | Free JSON methods | Statistics | Lists (`top-websites`, `top-1m`) | `search-new` | Lookups | Downloads |
 |---|---|---|---|---|---|---|
-| No token | 30 / min, 1,000 / day | 10 / min, 20 / day | 10 / min, 200 / day | 6 / min, 100 / day, 100 rows | — | — |
-| Token, no plan | 60 / min, 5,000 / day | 60 / min, 50 / day | 60 / min, 1,000 / day | 60 / min, 50 / day, 500 rows | 60 / min, 50 / day | — |
+| No token | 30 / min, 1,000 / day | 10 / min, 20 / day | 10 / min, 200 / day | 6 / min, 50 / day, 100 rows | — | — |
+| Token, no plan | 60 / min, 5,000 / day | 60 / min, 50 / day | 60 / min, 1,000 / day | 60 / min, 100 / day, 500 rows | 60 / min, 50 / day | — |
 | Basic | 60 / min | 60 / min | 60 / min | 500 / day, 1,000 rows | 1,000 / day | 300 / day |
 | Plus | 80 / min | 80 / min | 80 / min | 3,000 / day, 5,000 rows | 3,000 / day | 1,000 / day |
 | Pro | 150 / min | 150 / min | 150 / min | 10,000 / day, 5,000 rows | 10,000 / day | 3,000 / day |
