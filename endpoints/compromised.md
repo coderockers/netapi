@@ -210,6 +210,14 @@ https://netapi.com/api2/?method=compromised&dataset_type=url&sinkholes=0&format=
 
 Without the parameter the list is unchanged and holds every domain.
 
+### Where the domain lists go
+
+- Plain list: DNS blockers (Pi-hole and AdGuard Home blocklists, pfSense pfBlockerNG DNSBL, OPNsense Unbound blocklists,
+  MikroTik `/ip dns adlist`, dnsmasq and Unbound).
+- `format=hosts`: hosts-file blockers (dnsmasq `addn-hosts`, AdAway, Pi-hole).
+- CSV and JSON Lines: a SIEM or threat platform (Splunk, Elastic, MISP, OpenCTI).
+- Suricata: the [Suricata ruleset](#suricata-ruleset), the domains and the live IPs in one archive.
+
 A domain listed by mistake can be reported through the [removal form](https://netapi.com/compromised-urls/removal/) (email confirmation, reviewed by NetAPI). Fixed file names of the domain lists: see [Fixed file names](#fixed-file-names).
 
 ## Errors
