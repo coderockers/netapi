@@ -3,7 +3,7 @@
 Two free threat-intelligence feeds behind one method:
 
 - **Compromised IPs** (`dataset_type=ip`, `ip-all`): IP addresses caught attacking [NetAPI Nightwatch](https://netapi.com/compromised-ips/), NetAPI's own honeypot network (password guessing, exploits, malware downloads). Every address on the list was seen attacking. Rebuilt every hour. Available as a plain list, as CSV or JSON Lines with threat data, in firewall formats, and as filtered custom lists.
-- **Compromised domains** (`dataset_type=url`, `url-all`): phishing domains confirmed by CERT Polska, malware domains that NetAPI finds delegated to the nameservers of sinkhole operators, and domains NetAPI finds on a nameserver pair or IP address where confirmed phishing domains are at least 5 and at least half of all domains, or whose homepage redirects to confirmed phishing. Every domain carries its source, the domains of NetAPI's own detection also the evidence. Rebuilt daily. Available as a plain list, in hosts-file format, as CSV or JSON Lines with threat data, and without the sinkholed domains.
+- **Compromised domains** (`dataset_type=url`, `url-all`): phishing domains confirmed by CERT Polska, malware domains that NetAPI finds delegated to the nameservers of sinkhole operators, and domains NetAPI finds on a nameserver pair or IP address where confirmed phishing domains are at least 5 and at least half of all domains, or whose homepage redirects to confirmed phishing. Every domain carries its source, the domains of NetAPI's own detection also the evidence. Rebuilt daily. Available as a plain list, in hosts-file format, in Adblock, dnsmasq and Unbound format, as CSV or JSON Lines with threat data, and without the sinkholed domains.
 
 - **Authentication:** none
 - **Response:** plain text (`text/plain; charset=utf-8`, or CSV / JSON Lines), served as a file download
@@ -75,6 +75,14 @@ ignored.
 | `https://netapi.com/api2/netapi-compromised-domains-hosts.txt` | `dataset_type=url&format=hosts&header=0` |
 | `https://netapi.com/api2/netapi-compromised-domains-short.txt` | `dataset_type=url&sinkholes=0&header=0` (without sinkholed domains) |
 | `https://netapi.com/api2/netapi-compromised-domains-short-hosts.txt` | `dataset_type=url&sinkholes=0&format=hosts&header=0` |
+| `https://netapi.com/api2/netapi-compromised-domains-adblock.txt` | `dataset_type=url&format=adblock` |
+| `https://netapi.com/api2/netapi-compromised-domains-short-adblock.txt` | `dataset_type=url&sinkholes=0&format=adblock` |
+| `https://netapi.com/api2/netapi-compromised-domains-dnsmasq.txt` | `dataset_type=url&format=dnsmasq` |
+| `https://netapi.com/api2/netapi-compromised-domains-short-dnsmasq.txt` | `dataset_type=url&sinkholes=0&format=dnsmasq` |
+| `https://netapi.com/api2/netapi-compromised-domains-unbound.txt` | `dataset_type=url&format=unbound` |
+| `https://netapi.com/api2/netapi-compromised-domains-short-unbound.txt` | `dataset_type=url&sinkholes=0&format=unbound` |
+
+The Adblock, dnsmasq and Unbound files keep their comment lines under the fixed names too: the blockers read them as comments.
 
 ### Suricata ruleset
 
@@ -176,6 +184,35 @@ https://netapi.com/api2/?method=compromised&dataset_type=url&format=hosts
 
 `header=0` leaves out the first comment line here too, with or without `format=hosts`: `https://netapi.com/api2/?method=compromised&dataset_type=url&header=0`.
 
+### DNS blocker formats
+
+The live list (`dataset_type=url` only, also with `sinkholes=0`) as ready files for DNS blockers. Unlike the hosts format, a
+rule in these three formats also blocks every subdomain of the listed domain. Each file opens with comment lines that the
+blocker reads as comments, so `header=0` changes nothing.
+
+| `format` | Line | For | Filename |
+|---|---|---|---|
+| `adblock` | `\|\|domain^` | AdGuard Home, AdGuard, uBlock Origin, Adblock Plus. The file opens with `! Title`, `! Expires: 1 day` and the date | `compromised_domains_adblock.txt` |
+| `dnsmasq` | `address=/domain/#` | dnsmasq (also OpenWrt and other routers that run it): answers `0.0.0.0` and `::`. Load it with `conf-file=` or put it into `/etc/dnsmasq.d/` | `compromised_domains_dnsmasq.txt` |
+| `unbound` | `local-zone: "domain." always_nxdomain` | Unbound (works from version 1.6): answers NXDOMAIN. The rules follow a `server:` line, so the file can be included inside or outside the `server:` clause (`include: /path/file`) | `compromised_domains_unbound.txt` |
+
+With `sinkholes=0` the filenames are `compromised_domains_no_sinkholes_adblock.txt` and so on.
+
+```
+https://netapi.com/api2/?method=compromised&dataset_type=url&sinkholes=0&format=adblock
+```
+
+```
+! Title: NetAPI.com - currently compromised domains without sinkholed domains
+! Description: Adblock format, a rule also blocks the subdomains of the listed domain.
+! Homepage: https://netapi.com/compromised-urls/
+! License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+! Expires: 1 day
+! Last modified: 2026-12-08
+||mosoli.com^
+||newnotify.online^
+```
+
 ### Domains with threat data
 
 `format=csv` and `format=jsonl` return the live list (`dataset_type=url` only) with the source of every domain. Filenames `compromised_domains.csv` and `compromised_domains.jsonl`:
@@ -202,7 +239,7 @@ The CSV follows RFC 4180 (a quote inside a field is doubled). JSON Lines carries
 
 ### Without sinkholed domains
 
-`sinkholes=0` leaves out the sinkholed malware domains: domains that were taken over by a sinkhole and no longer serve anything harmful. A request to such a domain shows an infected device, so they belong in a SIEM or an IDS, while a DNS blocker gains nothing from them. It works with every format of the live list (`dataset_type=url` only). Filenames `compromised_domains_no_sinkholes.txt`, `compromised_domains_no_sinkholes_hosts.txt`, `compromised_domains_no_sinkholes.csv`, `compromised_domains_no_sinkholes.jsonl`:
+`sinkholes=0` leaves out the sinkholed malware domains: domains that were taken over by a sinkhole and no longer serve anything harmful. A request to such a domain shows an infected device, so they belong in a SIEM or an IDS, while a DNS blocker gains nothing from them. It works with every format of the live list except `suricata` (`dataset_type=url` only). Filenames `compromised_domains_no_sinkholes.txt`, `compromised_domains_no_sinkholes_hosts.txt`, `compromised_domains_no_sinkholes.csv`, `compromised_domains_no_sinkholes.jsonl` (and `compromised_domains_no_sinkholes_adblock.txt`, `_dnsmasq.txt`, `_unbound.txt`):
 
 ```
 https://netapi.com/api2/?method=compromised&dataset_type=url&sinkholes=0&format=hosts
@@ -215,6 +252,8 @@ Without the parameter the list is unchanged and holds every domain.
 - Plain list: DNS blockers (Pi-hole and AdGuard Home blocklists, pfSense pfBlockerNG DNSBL, OPNsense Unbound blocklists,
   MikroTik `/ip dns adlist`, dnsmasq and Unbound).
 - `format=hosts`: hosts-file blockers (dnsmasq `addn-hosts`, AdAway, Pi-hole).
+- `format=adblock`, `format=dnsmasq`, `format=unbound`: the [DNS blocker formats](#dns-blocker-formats), each rule also
+  blocks the subdomains.
 - CSV and JSON Lines: a SIEM or threat platform (Splunk, Elastic, MISP, OpenCTI).
 - Suricata: the [Suricata ruleset](#suricata-ruleset), the domains and the live IPs in one archive.
 
@@ -230,7 +269,8 @@ All errors are plain text.
 | 405 | `405 Method Not Allowed: Invalid list type.` |
 | 405 | `405 Method Not Allowed: format=hosts is available for the domain lists only (dataset_type=url or url-all).` |
 | 405 | `405 Method Not Allowed: format=csv, format=jsonl and sinkholes=0 are available for the live domain list only (dataset_type=url).` (sent with `dataset_type=url-all`) |
-| 503 | `503 Service Unavailable: The list is being rebuilt, try again in a few minutes.` (a list with threat data is not ready) |
+| 405 | `405 Method Not Allowed: format=adblock, format=dnsmasq and format=unbound are available for the live domain list only (dataset_type=url).` (sent with `url-all`, `ip` or `ip-all`) |
+| 503 | `503 Service Unavailable: The list is being rebuilt, try again in a few minutes.` (a list with threat data or in a DNS blocker format is not ready) |
 | 405 | `405 Method Not Allowed: window=7d and window=30d work with dataset_type=ip-all (dataset_type=ip is the 48-hour list).` |
 | 405 | `405 Method Not Allowed: Invalid window: use 24h, 48h, 7d or 30d.` |
 | 405 | `405 Method Not Allowed: Invalid category: use A, B, C or D, separated by commas.` (likewise for `threat`, `country`, `country_not`) |

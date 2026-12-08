@@ -199,6 +199,10 @@ paths:
             Download methods: `plain` returns uncompressed CSV instead of `.csv.gz`. Plain files for large zones are several gigabytes.
 
             `compromised` with `dataset_type=url|url-all`: `hosts` returns `0.0.0.0 domain` lines for hosts-based blockers.
+            `compromised` with `dataset_type=url`: `adblock` (`||domain^`, AdGuard Home, uBlock Origin), `dnsmasq`
+            (`address=/domain/#`) and `unbound` (`local-zone: "domain." always_nxdomain`) return the live list for DNS
+            blockers, each rule also blocking the subdomains; also under fixed names such as
+            `/api2/netapi-compromised-domains-adblock.txt`.
             `compromised` with `dataset_type=url`: `csv` / `jsonl` return the live domain list with threat data
             (`domain`, `threat_type`, `evidence`, `first_seen`, `last_seen`). `suricata` returns the live domain list and the
             live IP list as one Suricata 8 ruleset (`.tar.gz`, rules and datasets), also at `/api2/netapi-suricata.tar.gz`.
@@ -209,11 +213,11 @@ paths:
             files) or `cidr` (addresses collapsed into CIDR blocks). Any other value returns the plain list.
           schema:
             type: string
-            enum: [plain, hosts, csv, jsonl, suricata, ipset, nftables, iptables, mikrotik, cidr]
+            enum: [plain, hosts, adblock, dnsmasq, unbound, csv, jsonl, suricata, ipset, nftables, iptables, mikrotik, cidr]
         - name: sinkholes
           in: query
           required: false
-          description: "`compromised` with `dataset_type=url`: `0` leaves out the sinkholed malware domains (domains taken over by a sinkhole, a detection signal rather than something to block). Works with every format of the live domain list."
+          description: "`compromised` with `dataset_type=url`: `0` leaves out the sinkholed malware domains (domains taken over by a sinkhole, a detection signal rather than something to block). Works with every format of the live domain list except `suricata`."
           schema:
             type: string
             enum: ["0"]
