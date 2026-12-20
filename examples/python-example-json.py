@@ -42,64 +42,68 @@ def call(method: str, token: str | None = None, soft: bool = False, **params) ->
 check = call("compromised-check", value="example.com")
 print("example.com listed now:", check["listed_now"], "| ever:", check["listed_ever"])
 
-# 2. newly registered domains containing "crypto" (free)
+# 2. adult website blocklists check (free, list is "strict", "extended" or None)
+adult = call("adult-check", value="example.com")
+print("example.com on the adult blocklists:", adult["listed"], "| list:", adult["list"])
+
+# 3. newly registered domains containing "crypto" (free)
 new = call("search-new", q="crypto", days=3, limit=5)
 for row in new["results"]:
     print(row["added_on"], row["domain"])
 if new["truncated"]:
     print("more results available:", new["note"])
 
-# 3. TLD statistics (free)
+# 4. TLD statistics (free)
 stats = call("tld-stats", tld="de")
 print(".de domains:", stats["domains"], "| registry:", stats["registry"])
 
-# 4. rank of a domain in the NetAPI Top 1M (free, rank is None outside the list)
+# 5. rank of a domain in the NetAPI Top 1M (free, rank is None outside the list)
 rank = call("domain-rank", domain="github.com")
 print("github.com rank:", rank["rank"], "| inside .com:", rank["rank_in_tld"])
 
-# 5. the websites users in a country visit most (free, global_rank is None outside the Top 1M)
+# 6. the websites users in a country visit most (free, global_rank is None outside the Top 1M)
 top = call("top-websites", country="de", limit=5)
 print("most visited in", top["country"], "| data of", top["data_month"])
 for row in top["results"]:
     print(row["rank"], row["domain"], "| global rank:", row["global_rank"])
 
-# 6. a slice of the NetAPI Top 1M (free)
+# 7. a slice of the NetAPI Top 1M (free)
 top1m = call("top-1m", limit=5)
 print("Top 1M starts with:", [row["domain"] for row in top1m["results"]])
 
-# 7. a registrar (free)
+# 8. a registrar (free)
 registrar = call("registrar-info", q="namecheap")
 print(registrar["name"], "| id:", registrar["id"], "| domains:", registrar["domains"],
       "| rank by size:", registrar["rank_by_size"])
 
-# 8. a DNS provider (free, market_share is None when the provider is outside the market statistics)
+# 9. a DNS provider (free, market_share is None when the provider is outside the market statistics)
 provider = call("dns-provider-info", q="cloudflare")
 share = provider["market_share"] or {}
 print(provider["name"], "| domains:", provider["domains"], "| market share, %:", share.get("share_pct"))
 
-# 9. every zone with at least 5 million domains (free)
+# 10. every zone with at least 5 million domains (free)
 zones = call("zones", min_domains=5000000)
 print(zones["count"], "of", zones["zones_total"], "zones:", [zone["tld"] for zone in zones["zones"]])
 
 # The methods below need a token. With soft=True an error (wrong token, limit reached, no plan)
 # is printed and the script goes on.
 
-# 10. domain lookup (a free account gets 50 lookups a day)
+# 11. domain lookup (a free account gets 50 lookups a day)
 lookup = call("lookup-domain", token=TOKEN, soft=True, domain="example.com")
 if lookup:
     print("nameservers:", lookup.get("dns"), "| expires:", lookup.get("expires_on"))
 
-# 11. domains on an IP address (a free account sees the first 100 domains of an address)
+# 12. domains on an IP address (a free account sees the first 100 domains of an address)
 reverse = call("lookup-ip", token=TOKEN, soft=True, ip="172.67.69.160", limit=5)
 if reverse:
     print(reverse["total"], "domains on the address, the first:", [row["domain"] for row in reverse["domains"]])
 
-# 12. the account behind the token (a limit is None when there is none)
+# 13. the account behind the token (a limit is None when there is none)
 me = call("me", token=TOKEN, soft=True)
 if me:
     print("tier:", me["tier"], "| lookups a day:", me["limits"]["lookup"]["per_day"])
 
-# 13. a 24-hour download link for the .net domain list (needs a plan)
+# 14. a 24-hour download link for the .net domain list (needs a plan)
 link = call("download-url", token=TOKEN, soft=True, zone_tld="net", dataset_type="list")
 if link:
     print(link["file_name"], "|", link["size_bytes"], "bytes |", link["download_url"])

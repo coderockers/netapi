@@ -22,7 +22,7 @@ Answers are JSON (`Content-Type: application/json`). Errors are JSON as well, wi
 | 403 | `invalid_token`, `no_plan`, `plan_too_low`, `payment_under_review`, `account_blocked` | the token is wrong, the plan does not cover the method, the first payment is still being checked or the account is blocked |
 | 404 | `unknown_method`, `invalid_tld`, `invalid_country`, `not_found`, `file_not_found`, `not_available` | nothing to return |
 | 429 | `rate_limited` | a request limit is reached; `retry_after` seconds, `Retry-After` header |
-| 503 | `unavailable` | the new-domains index (`search-new`) or the IP index (`lookup-ip`) cannot be read at the moment, retry in a few minutes |
+| 503 | `unavailable` | the new-domains index (`search-new`), the IP index (`lookup-ip`) or the adult website blocklists (`adult-check`) cannot be read at the moment, retry in a few minutes |
 
 Public statistics answer with `Cache-Control: public, max-age=3600` (`compromised-check`: `max-age=300`); everything else is `no-store`. CORS is open for GET.
 

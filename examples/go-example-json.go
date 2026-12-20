@@ -84,7 +84,19 @@ func main() {
 	must(call("compromised-check", map[string]string{"value": "example.com"}, false, &check))
 	fmt.Println("example.com listed now:", check.ListedNow, "| ever:", check.ListedEver)
 
-	// 2. newly registered domains containing "crypto" (free)
+	// 2. adult website blocklists check (free, list is "strict", "extended" or null)
+	var adult struct {
+		Listed bool    `json:"listed"`
+		List   *string `json:"list"`
+	}
+	must(call("adult-check", map[string]string{"value": "example.com"}, false, &adult))
+	adultList := "-"
+	if adult.List != nil {
+		adultList = *adult.List
+	}
+	fmt.Println("example.com on the adult blocklists:", adult.Listed, "| list:", adultList)
+
+	// 3. newly registered domains containing "crypto" (free)
 	var fresh struct {
 		Results []struct {
 			Domain  string `json:"domain"`
@@ -97,7 +109,7 @@ func main() {
 		fmt.Println(row.AddedOn, row.Domain)
 	}
 
-	// 3. TLD statistics (free)
+	// 4. TLD statistics (free)
 	var stats struct {
 		Domains  int    `json:"domains"`
 		Registry string `json:"registry"`
@@ -105,7 +117,7 @@ func main() {
 	must(call("tld-stats", map[string]string{"tld": "de"}, false, &stats))
 	fmt.Println(".de domains:", stats.Domains, "| registry:", stats.Registry)
 
-	// 4. rank of a domain in the NetAPI Top 1M (free, rank is null outside the list)
+	// 5. rank of a domain in the NetAPI Top 1M (free, rank is null outside the list)
 	var rank struct {
 		Rank      *int `json:"rank"`
 		RankInTLD *int `json:"rank_in_tld"`
@@ -117,7 +129,7 @@ func main() {
 		fmt.Println("github.com is not in the Top 1M")
 	}
 
-	// 5. the websites users in a country visit most (free)
+	// 6. the websites users in a country visit most (free)
 	var top struct {
 		Results []struct {
 			Rank   int    `json:"rank"`
@@ -132,7 +144,7 @@ func main() {
 		fmt.Println(row.Rank, row.Domain)
 	}
 
-	// 6. a slice of the NetAPI Top 1M (free)
+	// 7. a slice of the NetAPI Top 1M (free)
 	var top1m struct {
 		Results []struct {
 			Rank   int    `json:"rank"`
@@ -144,7 +156,7 @@ func main() {
 		fmt.Println(row.Rank, row.Domain)
 	}
 
-	// 7. a registrar (free)
+	// 8. a registrar (free)
 	var registrar struct {
 		ID         int    `json:"id"`
 		Name       string `json:"name"`
@@ -154,7 +166,7 @@ func main() {
 	must(call("registrar-info", map[string]string{"q": "namecheap"}, false, &registrar))
 	fmt.Println(registrar.Name, "| id:", registrar.ID, "| domains:", registrar.Domains, "| rank by size:", registrar.RankBySize)
 
-	// 8. a DNS provider (free, market_share is null when the provider is outside the market statistics)
+	// 9. a DNS provider (free, market_share is null when the provider is outside the market statistics)
 	var provider struct {
 		MarketShare *struct {
 			SharePct float64 `json:"share_pct"`
@@ -168,7 +180,7 @@ func main() {
 		fmt.Println("market share, %:", provider.MarketShare.SharePct)
 	}
 
-	// 9. every zone with at least 5 million domains (free)
+	// 10. every zone with at least 5 million domains (free)
 	var zones struct {
 		Zones []struct {
 			TLD     string `json:"tld"`
@@ -183,7 +195,7 @@ func main() {
 		fmt.Println(zone.TLD, zone.Domains)
 	}
 
-	// 10. domain lookup (token, a free account gets 50 lookups a day)
+	// 11. domain lookup (token, a free account gets 50 lookups a day)
 	var lookup struct {
 		DNS       []string `json:"dns"`
 		ExpiresOn string   `json:"expires_on"`
@@ -192,7 +204,7 @@ func main() {
 		fmt.Println("nameservers:", lookup.DNS, "| expires:", lookup.ExpiresOn)
 	}
 
-	// 11. domains on an IP address (token, a free account sees the first 100 domains of an address)
+	// 12. domains on an IP address (token, a free account sees the first 100 domains of an address)
 	var reverse struct {
 		Domains []struct {
 			Domain string `json:"domain"`
@@ -206,7 +218,7 @@ func main() {
 		}
 	}
 
-	// 12. the account behind the token (a limit is null when there is none)
+	// 13. the account behind the token (a limit is null when there is none)
 	var me struct {
 		Limits map[string]struct {
 			PerMinute *int `json:"per_minute"`
@@ -221,7 +233,7 @@ func main() {
 		}
 	}
 
-	// 13. a 24-hour download link for the .net domain list (token of an account with a plan)
+	// 14. a 24-hour download link for the .net domain list (token of an account with a plan)
 	var link struct {
 		DownloadURL string `json:"download_url"`
 		FileName    string `json:"file_name"`

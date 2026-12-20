@@ -65,16 +65,16 @@ All requests go to `https://netapi.com/api2/` and select the operation with the 
 
 | Method | Description | Docs |
 |---|---|---|
-| `adult` | Lists of adult websites, strict (for blocking without a review) and extended, daily: plain, hosts, Adblock, dnsmasq, Unbound | [adult.md](endpoints/adult.md) |
+| `adult` | Blocklists of adult websites for DNS blockers, routers, parental control and school or office networks, daily: strict (for blocking without a review) and extended, as plain, hosts, Adblock, dnsmasq and Unbound files. Also under fixed file names such as `/api2/netapi-adult-strict.txt` | [adult.md](endpoints/adult.md) |
 
 ### JSON API (`/api-json/`)
 
-The same data as JSON documents, for integrations and AI tools: `GET https://netapi.com/api-json/?method=...` (or `/api-json/<method>/?...`), token as `Authorization: Bearer YOUR_API_TOKEN` (or `token=`), errors as `{"error": {"code": "...", "message": "..."}}`. See [json-api.md](endpoints/json-api.md); [`openapi-gpt.yaml`](openapi-gpt.yaml) describes the JSON API with one operation per method for GPT Actions and similar OpenAPI tools (the NetAPI GPT in the GPT Store uses it).
+The same data as JSON documents, for integrations and AI tools: `GET https://netapi.com/api-json/?method=...` (or `/api-json/<method>/?...`), token as `Authorization: Bearer YOUR_API_TOKEN` (or `token=`), errors as `{"error": {"code": "...", "message": "..."}}`. See [json-api.md](endpoints/json-api.md). [`openapi-gpt.yaml`](openapi-gpt.yaml) is a trimmed schema of the keyless and account methods, with one operation per path, for tools that take an OpenAPI 3.1 file (for example ChatGPT custom actions).
 
 | Method | Description | Auth |
 |---|---|---|
 | `compromised-check` | Is a domain or IP in the compromised feed? (IP addresses are checked against the NetAPI Nightwatch feed) | none |
-| `adult-check` | Is a domain on the strict or the extended list of adult websites? | none |
+| `adult-check` | Is a domain on the NetAPI blocklists of adult websites (strict or extended)? | none |
 | `search-new` | Newly registered domains (last 1-7 days) that contain a string | none |
 | `tld-stats` | Registry, size, new / deleted domains, growth, abuse figures of a TLD | none |
 | `domain-rank` | Rank of a domain in the NetAPI Top 1M | none |
@@ -105,7 +105,7 @@ Pass your token as the `token` query parameter:
 https://netapi.com/api2/?method=lookup-domain&domain=example.com&token=YOUR_API_TOKEN
 ```
 
-- `zones`, `dns`, `registrars`, `compromised`, `compromised-zone` and the Top 1M CSV need no token.
+- `zones`, `dns`, `registrars`, `compromised`, `compromised-zone`, `adult`, the free JSON methods (such as `compromised-check` and `adult-check`) and the Top 1M CSV need no token.
 - `lookup-domain` and `lookup-ip` need a valid token; a free account is enough (50 lookups a day, an IP lookup returns the first 100 domains of the address), a plan raises the limits.
 - `download`, `download-dns` and `download-whois` need a valid token **and an active paid plan**. Detailed datasets (`dataset_type=dataset`) and every file by DNS provider or by registrar (`download-dns`, `download-whois`) require the Plus plan or higher; the Basic plan covers the zone lists only. See [Plans](https://netapi.com/plans/).
 
@@ -130,7 +130,9 @@ Keep your token private: it identifies your account, and every request made with
 
 - Reference lists and downloads are CSV with a header row. Fields that may contain commas (provider names, registrar names, email and phone lists) are double-quoted.
 - `lookup-domain` and `lookup-ip` return CSV rows **without** a header. When nothing is found they return the text `NOT FOUND` with HTTP 200.
-- `compromised` and `compromised-zone` return one entry per line, preceded by a single `#` comment line with the list name and date. The live domain list and the IP lists also come as CSV / JSON Lines with threat data, the IP lists in firewall formats too (`format=csv|jsonl|ipset|nftables|iptables|mikrotik|cidr`), see [compromised.md](endpoints/compromised.md).
+- `compromised`, `compromised-zone` and `adult` return one entry per line. The plain and hosts files start with one `#` comment line with the list name, the date and the URL of the list's page, for example `# NetAPI.com - currently compromised URLs (2026-12-20). https://netapi.com/compromised-urls/`. With `method=compromised`, `header=0` leaves that line out, and the fixed file names of these lists such as `/api2/netapi-compromised-ips.txt` have no comment line. The fixed file names of the adult lists keep it.
+- The Adblock files start with `!` header lines: `Title`, `Description`, `Homepage`, `License`, `Expires` and `Last modified`. The dnsmasq files start with two `#` lines (list name, date and format, then the page URL and the license). The Unbound files start with the same two `#` lines and a `server:` line. Blockers read these lines as comments, so they stay under the fixed file names too. The adult lists follow the same scheme, see [adult.md](endpoints/adult.md).
+- The live domain list and the IP lists also come as CSV / JSON Lines with threat data, the IP lists in firewall formats too (`format=csv|jsonl|ipset|nftables|iptables|mikrotik|cidr`), see [compromised.md](endpoints/compromised.md).
 - Downloads are served as `application/octet-stream` with a `Content-Disposition` filename, e.g. `net_active_list.csv.gz`.
 - Plain-text downloads can be very large (the `.com` dataset is several gigabytes uncompressed). Use `format=plain` only when you really need it.
 
@@ -228,6 +230,7 @@ Limits are counted per account (per IP address without a token) and reset at 00:
 | [examples/node-example-compromised-ips.js](examples/node-example-compromised-ips.js) | the same in Node.js 18+ |
 | [examples/go-example-compromised-ips.go](examples/go-example-compromised-ips.go) | the same in Go (`go run examples/go-example-compromised-ips.go`) |
 | [examples/php-example-compromised-ips.php](examples/php-example-compromised-ips.php) | the same in PHP |
+| [examples/curl-example-adult.sh](examples/curl-example-adult.sh) | download the strict blocklist of adult websites, as a plain list and as a dnsmasq config |
 | [examples/curl-example-json.sh](examples/curl-example-json.sh) | JSON API with cURL: one request for every method |
 | [examples/python-example-json.py](examples/python-example-json.py) | JSON API in Python (standard library) |
 | [examples/node-example-json.js](examples/node-example-json.js) | JSON API in Node.js 18+ |
@@ -246,7 +249,7 @@ Limits are counted per account (per IP address without a token) and reset at 00:
 
 - Zones with `isUpdatedDaily=1` (the gTLDs and a few ccTLDs) are fully refreshed every day, and their `new` lists are available.
 - Zones with `isUpdatedDaily=0` (most ccTLDs, including large ones such as `.de` or `.uk`) get partial updates every day and a full refresh every one to two months. Only the `active` list is available for these zones.
-- DNS-provider and registrar datasets, the compromised domain feed and the Top 1M ranking are rebuilt daily. The compromised IP feed is rebuilt every hour.
+- DNS-provider and registrar datasets, the compromised domain feed, the adult website blocklists and the Top 1M ranking are rebuilt daily. The compromised IP feed is rebuilt every hour.
 - `zones`, `dns` and `registrars` return live counts, so the numbers change from day to day.
 
 ## Crawler
@@ -256,7 +259,7 @@ Website metadata (hostname, emails, phone numbers) is collected by our crawler, 
 ## Licensing
 
 - Paid downloads and lookups are licensed under the [NetAPI Terms of Service](https://netapi.com/tos/).
-- The free datasets — the compromised feeds and the Top 1M ranking — are released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Please credit NetAPI with a link to `https://netapi.com/` when you use them.
+- The free datasets (the compromised feeds, the adult website blocklists and the Top 1M ranking) are released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Please credit NetAPI with a link to `https://netapi.com/` when you use them.
 - The contents of this repository (documentation, specification, example code) are released under the [MIT License](LICENSE).
 
 ## Support

@@ -11,51 +11,55 @@ BASE="https://netapi.com/api-json/"
 curl -sS "${BASE}?method=compromised-check&value=example.com"
 echo
 
-# 2. Domains registered in the last 3 days that contain "crypto" (free, 100 results per call without a token)
+# 2. Is a domain on the NetAPI blocklists of adult websites, strict or extended? (free)
+curl -sS "${BASE}?method=adult-check&value=example.com"
+echo
+
+# 3. Domains registered in the last 3 days that contain "crypto" (free, 100 results per call without a token)
 curl -sS "${BASE}?method=search-new&q=crypto&days=3&limit=5"
 echo
 
-# 3. Statistics of a zone (free)
+# 4. Statistics of a zone (free)
 curl -sS "${BASE}?method=tld-stats&tld=de"
 echo
 
-# 4. Rank of a domain in the NetAPI Top 1M (free)
+# 5. Rank of a domain in the NetAPI Top 1M (free)
 curl -sS "${BASE}?method=domain-rank&domain=github.com"
 echo
 
-# 5. The websites users in a country visit most (free, 100 rows per call without a token)
+# 6. The websites users in a country visit most (free, 100 rows per call without a token)
 curl -sS "${BASE}?method=top-websites&country=de&limit=5"
 echo
 
-# 6. A slice of the NetAPI Top 1M (free)
+# 7. A slice of the NetAPI Top 1M (free)
 curl -sS "${BASE}?method=top-1m&limit=5"
 echo
 
-# 7. A registrar: domains, rank by size, abuse figures (free)
+# 8. A registrar: domains, rank by size, abuse figures (free)
 curl -sS "${BASE}?method=registrar-info&q=namecheap"
 echo
 
-# 8. A DNS provider: domains, market share (free)
+# 9. A DNS provider: domains, market share (free)
 curl -sS "${BASE}?method=dns-provider-info&q=cloudflare"
 echo
 
-# 9. Every zone with at least 5 million domains (free)
+# 10. Every zone with at least 5 million domains (free)
 curl -sS "${BASE}?method=zones&min_domains=5000000"
 echo
 
-# 10. Domain lookup (Bearer token, a free account gets 50 lookups a day)
+# 11. Domain lookup (Bearer token, a free account gets 50 lookups a day)
 curl -sS -H "Authorization: Bearer ${TOKEN}" "${BASE}?method=lookup-domain&domain=example.com"
 echo
 
-# 11. Domains on an IP address (Bearer token, a free account sees the first 100 domains of an address)
+# 12. Domains on an IP address (Bearer token, a free account sees the first 100 domains of an address)
 curl -sS -H "Authorization: Bearer ${TOKEN}" "${BASE}?method=lookup-ip&ip=172.67.69.160&limit=5"
 echo
 
-# 12. The account behind the token, its plan and limits (Bearer token)
+# 13. The account behind the token, its plan and limits (Bearer token)
 curl -sS -H "Authorization: Bearer ${TOKEN}" "${BASE}?method=me"
 echo
 
-# 13. A 24-hour download link for the .net domain list (Bearer token of an account with a plan)
+# 14. A 24-hour download link for the .net domain list (Bearer token of an account with a plan)
 curl -sS -H "Authorization: Bearer ${TOKEN}" "${BASE}?method=download-url&zone_tld=net&dataset_type=list"
 echo
 
