@@ -159,7 +159,7 @@ paths:
         - name: domain
           in: query
           required: false
-          description: "`lookup-domain` only. Registered domain name, e.g. `example.com`. Maximum 199 characters."
+          description: "`lookup-domain` only. Registered domain name, e.g. `example.com`. A leading `www.` is dropped. Maximum 199 characters."
           schema:
             type: string
             maxLength: 199
