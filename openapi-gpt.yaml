@@ -62,6 +62,34 @@ paths:
         '400': { $ref: '#/components/responses/Error' }
         '429': { $ref: '#/components/responses/Error' }
 
+  /api-json/adult-check:
+    get:
+      operationId: checkAdultWebsite
+      summary: Is a domain on the NetAPI lists of adult websites (strict or extended)?
+      description: Answers whether a domain or host name is on the strict list (strong evidence, for blocking without a review), on the extended list only (the strict list plus a broader, less certain part), or on neither. A host name is also matched by its parent domains. The lists are rebuilt once a day. Free.
+      parameters:
+        - name: value
+          in: query
+          required: true
+          description: Domain name, host name or URL. IP addresses are not accepted.
+          schema: { type: string, example: example.com }
+      responses:
+        '200':
+          description: Check result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  value: { type: string }
+                  listed: { type: boolean }
+                  list: { type: [string, 'null'], enum: [strict, extended, null], description: "strict (then the domain is on the extended list too), extended (on the extended list only) or null" }
+                  matched_value: { type: [string, 'null'], description: The parent domain that matched a host name }
+                  lists_updated_at: { type: [string, 'null'] }
+                  note: { type: string }
+        '400': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
   /api-json/search-new:
     get:
       operationId: searchNewDomains

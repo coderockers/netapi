@@ -61,6 +61,12 @@ All requests go to `https://netapi.com/api2/` and select the operation with the 
 | `compromised` | Compromised IP addresses (NetAPI Nightwatch honeypot network, hourly: plain, CSV / JSON Lines with threat data, ipset / nftables / iptables / MikroTik / CIDR, filters) or compromised domains (daily: plain, hosts, Adblock / dnsmasq / Unbound, CSV / JSON Lines with threat data, without sinkholed domains). IPs: live (48 hours) or last 30 days. Domains: live list or history. Also under fixed file names such as `/api2/netapi-compromised-ips.txt`, and as a Suricata 8 ruleset: `/api2/netapi-suricata.tar.gz` | [compromised.md](endpoints/compromised.md) |
 | `compromised-zone` | Currently compromised domains in one TLD | [compromised-zone.md](endpoints/compromised-zone.md) |
 
+### Content filtering (free, no token)
+
+| Method | Description | Docs |
+|---|---|---|
+| `adult` | Lists of adult websites, strict (for blocking without a review) and extended, daily: plain, hosts, Adblock, dnsmasq, Unbound | [adult.md](endpoints/adult.md) |
+
 ### JSON API (`/api-json/`)
 
 The same data as JSON documents, for integrations and AI tools: `GET https://netapi.com/api-json/?method=...` (or `/api-json/<method>/?...`), token as `Authorization: Bearer YOUR_API_TOKEN` (or `token=`), errors as `{"error": {"code": "...", "message": "..."}}`. See [json-api.md](endpoints/json-api.md); [`openapi-gpt.yaml`](openapi-gpt.yaml) describes the JSON API with one operation per method for GPT Actions and similar OpenAPI tools (the NetAPI GPT in the GPT Store uses it).
@@ -68,6 +74,7 @@ The same data as JSON documents, for integrations and AI tools: `GET https://net
 | Method | Description | Auth |
 |---|---|---|
 | `compromised-check` | Is a domain or IP in the compromised feed? (IP addresses are checked against the NetAPI Nightwatch feed) | none |
+| `adult-check` | Is a domain on the strict or the extended list of adult websites? | none |
 | `search-new` | Newly registered domains (last 1-7 days) that contain a string | none |
 | `tld-stats` | Registry, size, new / deleted domains, growth, abuse figures of a TLD | none |
 | `domain-rank` | Rank of a domain in the NetAPI Top 1M | none |

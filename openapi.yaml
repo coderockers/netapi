@@ -70,6 +70,7 @@ paths:
         | `lookup-ip` | `ip`, `token` | `limit` (1-1000, default 100; up to 100 on a free account), `page`, `fields=full` | token (free account: 50 lookups a day) |
         | `compromised` | `dataset_type` (`ip`, `url`, `ip-all`, `url-all`) | `format`; IP lists also `window`, `category`, `threat`, `country`, `country_not`, `min_sensors`; the live domain list also `sinkholes` | none |
         | `compromised-zone` | `zone_tld` | — | none |
+        | `adult` | `list` (`strict`, `extended`) | `format` (`plain`, `hosts`, `adblock`, `dnsmasq`, `unbound`) | none |
 
         `dataset_type=dataset` on any download method requires the Plus plan or higher.
       tags: [reference, downloads, lookups, threat-intelligence]
@@ -94,6 +95,7 @@ paths:
               - lookup-ip
               - compromised
               - compromised-zone
+              - adult
         - name: token
           in: query
           required: false
@@ -211,9 +213,19 @@ paths:
             object per address with threat data: `ip`, `first_seen`, `last_seen`, `category`, `top_threat`, `threats`,
             `country`, `asn`, `as_name`, `sensors`), `ipset`, `nftables`, `iptables`, `mikrotik` (ready-to-load firewall
             files) or `cidr` (addresses collapsed into CIDR blocks). Any other value returns the plain list.
+
+            `adult`: `plain` (default), `hosts`, `adblock`, `dnsmasq` or `unbound`, as for the live compromised domain list.
+            Any other value returns 405.
           schema:
             type: string
             enum: [plain, hosts, adblock, dnsmasq, unbound, csv, jsonl, suricata, ipset, nftables, iptables, mikrotik, cidr]
+        - name: list
+          in: query
+          required: false
+          description: "`adult`: `strict` (websites with strong evidence, for blocking without a review) or `extended` (the strict list plus a broader, less certain part; it contains the strict list). The same files have fixed names: `/api2/netapi-adult-{strict,extended}[-hosts|-adblock|-dnsmasq|-unbound].txt`."
+          schema:
+            type: string
+            enum: [strict, extended]
         - name: sinkholes
           in: query
           required: false
@@ -273,6 +285,7 @@ paths:
             * `lookup-domain` — one CSV row without header (`url,dns1,dns2,hostname,ip,ip_country,registered_at,expiring_at,registrar_id,whois_checked_at,compromised`; with `fields=full` also `registrar,dns_provider,dns_provider_domains,asn,network,ip_domains,top1m_rank,last_seen`), or the text `NOT FOUND`.
             * `lookup-ip` — CSV rows without header (`url,hostname,dns1,dns2`; with `fields=full` also `registrar,registered_on,expires_on,top1m_rank,in_compromised_feed,last_checked_on`), 100 by default, up to 1,000 per request (`limit`), or the text `NOT FOUND`.
             * `compromised`, `compromised-zone` — one `#` comment line followed by one domain or IP per line. The IP lists also come as CSV / JSON Lines with threat data and as firewall files (see `format`).
+            * `adult` — comment lines (`#`, in the Adblock file `!`) followed by one domain or one rule per line, served as a file download.
           content:
             text/csv:
               schema:
@@ -403,6 +416,7 @@ paths:
         | method | required | optional | auth |
         |---|---|---|---|
         | `compromised-check` | `value` | — | none |
+        | `adult-check` | `value` | — | none |
         | `search-new` | `q` (4+ characters) | `days` (1-7), `tld`, `match`, `limit` | none |
         | `tld-stats` | `tld` | — | none |
         | `domain-rank` | `domain` | — | none |
@@ -431,6 +445,7 @@ paths:
             type: string
             enum:
               - compromised-check
+              - adult-check
               - search-new
               - tld-stats
               - domain-rank
@@ -446,7 +461,7 @@ paths:
         - name: value
           in: query
           required: false
-          description: Domain name, hostname, URL or IP address for `compromised-check`.
+          description: Domain name, hostname, URL or IP address for `compromised-check`; domain name, hostname or URL for `adult-check`.
           schema:
             type: string
           example: example.com

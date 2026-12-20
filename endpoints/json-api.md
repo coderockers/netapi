@@ -31,6 +31,7 @@ Public statistics answer with `Cache-Control: public, max-age=3600` (`compromise
 | method | parameters | answer |
 |---|---|---|
 | `compromised-check` | `value` = domain, hostname, URL or IP | `listed_now` (a domain: in the current list, an IP: seen in the last 48 h), `listed_ever` (an IP: within the last 30 days), `first_seen`, `last_seen`, `block_reason`, `threat_type` (how a domain got into the list: `cert-polska`, `sinkhole-ns` or `related-phishing`; `null` for an IP), `registrar`; parent domains of a hostname are tried too (`matched_value`). An IP address is checked against the compromised IP feed of NetAPI Nightwatch, NetAPI's honeypot network (`block_reason` such as `NetAPI network sensors: service exploit`) |
+| `adult-check` | `value` = domain, hostname or URL (not an IP) | `listed`, `list` (`strict`, `extended` or null: a domain of the strict list is answered as `strict`, it is on the extended list too), `matched_value` (the parent domain when a host name matched through it), `lists_updated_at`, `note`, `lists` (page and file URLs) |
 | `search-new` | `q` (4+ characters), `days` 1-7 (default 1), `tld`, `match` = `contains` \| `starts`, `limit` (default 50, up to the row cap of the access level in the table below) | `results[]` (`domain`, `tld`, `added_on`), `truncated` |
 | `tld-stats` | `tld` | registry, `domains`, `new_24h`, `deleted_24h`, `change` over 7/30/90/365 days, `rank_by_size`, `compromised`, `top_1m`, `policies`, `description` |
 | `domain-rank` | `domain` | `rank` in the NetAPI Top 1M, `rank_in_tld` |
@@ -45,6 +46,7 @@ Examples:
 
 ```
 https://netapi.com/api-json/?method=compromised-check&value=example.com
+https://netapi.com/api-json/?method=adult-check&value=example.com
 https://netapi.com/api-json/?method=search-new&q=crypto&days=3&limit=20
 https://netapi.com/api-json/?method=tld-stats&tld=de
 https://netapi.com/api-json/?method=domain-rank&domain=github.com
