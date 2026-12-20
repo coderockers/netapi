@@ -44,10 +44,10 @@ Example (illustrative values):
 example.com,ns1.example.com,ns2.example.com,web1.example.com,203.0.113.10,US,2015-08-14,2027-08-13,146,2026-10-20,
 ```
 
-With `fields=full` eight fields follow `compromised`:
+With `fields=full` nine fields follow `compromised`:
 
 ```
-...,compromised,registrar,dns_provider,dns_provider_domains,asn,network,ip_domains,top1m_rank,last_seen
+...,compromised,registrar,dns_provider,dns_provider_domains,asn,network,ip_domains,top1m_rank,last_seen,adult_list
 ```
 
 | Field | Description |
@@ -58,11 +58,12 @@ With `fields=full` eight fields follow `compromised`:
 | `ip_domains` | Number of domains on the same IP. |
 | `top1m_rank` | Position in the [NetAPI Top 1M](https://netapi.com/top-1-mln-websites/); empty outside the list. |
 | `last_seen` | Date the domain was last seen in its zone, `YYYY-MM-DD`. |
+| `adult_list` | `strict` or `extended` when the domain is on the [lists of adult websites](https://netapi.com/list-of-adult-websites/); empty when it is not. |
 
 A field that contains a comma or a space is quoted. Example:
 
 ```
-github.com,dns1.p08.nsone.net,dns2.p08.nsone.net,lb-140-82-121-3-fra.github.com,140.82.121.3,DE,2007-10-09,2028-10-09,292,2026-11-17,,MarkMonitor,"IBM NS1",3556040,36459,"GitHub, Inc.",7963,11,2026-12-01
+github.com,dns1.p08.nsone.net,dns2.p08.nsone.net,lb-140-82-121-3-fra.github.com,140.82.121.3,DE,2007-10-09,2028-10-09,292,2026-11-17,,MarkMonitor,"IBM NS1",3556040,36459,"GitHub, Inc.",7963,11,2026-12-01,
 ```
 
 If the domain is not in the database the response body is the text `NOT FOUND` with HTTP status 200.
@@ -99,7 +100,7 @@ import requests
 FIELDS = ["url", "dns1", "dns2", "hostname", "ip", "ip_country",
           "registered_at", "expiring_at", "registrar_id", "whois_checked_at", "compromised"]
 FULL_FIELDS = ["registrar", "dns_provider", "dns_provider_domains", "asn", "network",
-               "ip_domains", "top1m_rank", "last_seen"]
+               "ip_domains", "top1m_rank", "last_seen", "adult_list"]
 
 resp = requests.get(
     "https://netapi.com/api2/",

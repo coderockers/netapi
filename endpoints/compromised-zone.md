@@ -18,10 +18,10 @@ GET https://netapi.com/api2/?method=compromised-zone&zone_tld={tld}
 
 ## Response
 
-Filename `compromised_{tld}.csv`. The first line is a comment with the zone and date; each following line is one domain.
+Filename `compromised_{tld}.csv`. The first line is a comment with the zone, the date and the page of the list; each following line is one domain.
 
 ```
-# Current compromised domains in .com zone (2026-08-23).
+# Current compromised domains in .com zone (2026-08-23). https://netapi.com/compromised-urls/
 00zyku.com
 024fpv.com
 ```

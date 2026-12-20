@@ -33,12 +33,12 @@ Without `format` (or with `format=plain`) the response is one IPv4 address per l
 `dataset_type=ip` (filename `compromised_ip.csv`):
 
 ```
-# NetAPI.com - currently compromised IPs (2026-11-01).
+# NetAPI.com - currently compromised IPs (2026-11-01). https://netapi.com/compromised-ips/
 1.10.132.54
 1.10.214.100
 ```
 
-`dataset_type=ip-all` (filename `compromised_ip_30d.csv`) starts with `# NetAPI.com - compromised IP addresses (last 30 days).`
+`dataset_type=ip-all` (filename `compromised_ip_30d.csv`) starts with `# NetAPI.com - compromised IP addresses (last 30 days). https://netapi.com/compromised-ips/`
 
 ### Output formats
 
@@ -169,12 +169,12 @@ JSON Lines (one object per line, shown wrapped here):
 `dataset_type=url` (filename `compromised_url.csv`):
 
 ```
-# NetAPI.com - currently compromised URLs (2026-11-01).
+# NetAPI.com - currently compromised URLs (2026-11-01). https://netapi.com/compromised-urls/
 000359.xyz
 00zyku.com
 ```
 
-`dataset_type=url-all` (filename `compromised_url_history.csv`) starts with `# NetAPI.com - compromised URLs (historical).`
+`dataset_type=url-all` (filename `compromised_url_history.csv`) starts with `# NetAPI.com - compromised URLs (historical). https://netapi.com/compromised-urls/`
 
 `format=hosts` returns the domain lists in hosts-file format, one `0.0.0.0 domain` line per domain, for hosts-based blockers (dnsmasq `addn-hosts`, AdAway, Pi-hole). Filenames `compromised_domains_hosts.txt` and `compromised_domains_history_hosts.txt`:
 

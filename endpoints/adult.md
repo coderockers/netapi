@@ -35,10 +35,10 @@ The same files have fixed URLs, handy for blocker configs and scripts:
 
 ## Response
 
-Every file starts with comment lines that name the list and its date (`#`, in the Adblock file `!`). Domains are lower case, IDN names in punycode.
+Every file starts with comment lines that name the list, its date and its page (`#`, in the Adblock file `!`). Domains are lower case, IDN names in punycode.
 
 ```
-# NetAPI.com - adult websites, strict list (2026-12-20).
+# NetAPI.com - adult websites, strict list (2026-12-20). https://netapi.com/list-of-adult-websites/
 0-pussy.vip
 000351.xyz
 ```
