@@ -22,7 +22,7 @@ zoneTLD,isUpdatedDaily,isCountryCode
 
 | Column | Type | Description |
 |---|---|---|
-| `zoneTLD` | string | The top-level domain without the leading dot: `com`, `de`, `uk`. Only first-level TLDs are listed — second-level zones such as `co.uk` are part of `uk`. Internationalised TLDs are given in punycode, e.g. `xn--p1ai` for `.рф`. |
+| `zoneTLD` | string | The top-level domain without the leading dot: `com`, `de`, `uk`. Only first-level TLDs are listed — second-level zones such as `co.uk` are part of `uk`. Internationalized TLDs are given in punycode, e.g. `xn--p1ai` for `.рф`. |
 | `isUpdatedDaily` | `1` | Always `1`: every zone is updated daily. Kept so that the columns of existing clients do not shift. |
 | `isCountryCode` | `0` / `1` | `1` — country-code TLD (ccTLD); `0` — generic TLD (gTLD). |
 

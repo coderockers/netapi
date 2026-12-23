@@ -196,7 +196,7 @@ paths:
     get:
       operationId: getTopWebsitesOfTld
       summary: The most visited websites of a country
-      description: The 1,000 websites users in a country visit most on any domain zone (google.com next to local sites), ranked by monthly traffic and popularity signals, with the global NetAPI rank; the full list is a free CSV linked in the answer. offset + limit up to 1,000. Free.
+      description: The 1,000 websites users in a country visit most in any domain zone (google.com next to local sites), ranked by monthly traffic and popularity signals, with the global NetAPI rank; the full list is a free CSV linked in the answer. offset + limit up to 1,000. Free.
       parameters:
         - name: country
           in: query

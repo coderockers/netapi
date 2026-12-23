@@ -3,7 +3,7 @@
 Two free threat-intelligence feeds behind one method:
 
 - **Compromised IPs** (`dataset_type=ip`, `ip-all`): IP addresses caught attacking [NetAPI Nightwatch](https://netapi.com/compromised-ips/), NetAPI's own honeypot network (password guessing, exploits, malware downloads). Every address on the list was seen attacking. Rebuilt every hour. Available as a plain list, as CSV or JSON Lines with threat data, in firewall formats, and as filtered custom lists.
-- **Compromised domains** (`dataset_type=url`, `url-all`): phishing domains confirmed by CERT Polska, malware domains that NetAPI finds delegated to the nameservers of sinkhole operators, and domains NetAPI finds on a nameserver pair or IP address where confirmed phishing domains are at least 5 and at least half of all domains, or whose homepage redirects to confirmed phishing. Every domain carries its source, the domains of NetAPI's own detection also the evidence. Rebuilt daily. Available as a plain list, in hosts-file format, in Adblock, dnsmasq and Unbound format, as CSV or JSON Lines with threat data, and without the sinkholed domains.
+- **Compromised domains** (`dataset_type=url`, `url-all`): phishing domains confirmed by CERT Polska, malware domains that NetAPI finds delegated to the nameservers of sinkhole operators, and domains NetAPI finds on a nameserver pair or IP address where at least five domains, and at least half of all domains there, are confirmed phishing, or whose homepage redirects to confirmed phishing. Every domain carries its source, the domains of NetAPI's own detection also the evidence. Rebuilt daily. Available as a plain list, in hosts-file format, in Adblock, dnsmasq and Unbound format, as CSV or JSON Lines with threat data, and without the sinkholed domains.
 
 - **Authentication:** none
 - **Response:** plain text (`text/plain; charset=utf-8`, or CSV / JSON Lines), served as a file download
@@ -230,7 +230,7 @@ time-popcorn.net,sinkhole-ns,ns sinkhole-00.shadowserver.org,2026-10-22,2026-11-
 | Field | Meaning |
 |---|---|
 | `domain` | The domain name |
-| `threat_type` | The source the domain is listed under: `cert-polska` (phishing confirmed by CERT Polska), `sinkhole-ns` (a malware domain on the nameservers of a sinkhole operator, found by NetAPI) or `related-phishing` (a domain on a nameserver pair or IP address where confirmed phishing domains are at least 5 and at least half of all domains, or whose homepage redirects to confirmed phishing, found by NetAPI) |
+| `threat_type` | The source the domain is listed under: `cert-polska` (phishing confirmed by CERT Polska), `sinkhole-ns` (a malware domain on the nameservers of a sinkhole operator, found by NetAPI) or `related-phishing` (a domain on a nameserver pair or IP address where at least five domains, and at least half of all domains there, are confirmed phishing, or whose homepage redirects to confirmed phishing, found by NetAPI) |
 | `evidence` | What NetAPI's own detection kept with the entry: the sinkhole nameserver (`ns sc-a.sinkhole.shadowserver.org`), or the nameserver pair, address or redirect target shared with confirmed phishing. Empty in CSV and `null` in JSON for `cert-polska` |
 | `first_seen` | The day the domain was first listed, UTC (`YYYY-MM-DD`) |
 | `last_seen` | The last day its source confirmed it, UTC |

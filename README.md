@@ -82,7 +82,7 @@ The same data as JSON documents, for integrations and AI tools: `GET https://net
 | `registrar-info`, `dns-provider-info` | Size, rank, abuse rate / market share of a registrar or DNS provider | none |
 | `zones` | Every zone with its figures | none |
 | `me` | Account, plan and limits behind the token | token |
-| `lookup-domain`, `lookup-ip` | JSON twins of the lookups above; the domain lookup also names the DNS provider, the network (AS) of the server and the number of domains on its IP | token (free account: 50 lookups a day) |
+| `lookup-domain`, `lookup-ip` | JSON versions of the lookups above; the domain lookup also names the DNS provider, the network (AS) of the server and the number of domains on its IP | token (free account: 50 lookups a day) |
 | `download-url` | A 24-hour download link instead of the file | token + plan |
 
 ### MCP server for AI assistants
@@ -182,8 +182,8 @@ Errors are returned as a short plain-text message with a matching HTTP status co
 | 403 | `403 Forbidden: Incorrect token.` | the token does not belong to any account |
 | 403 | `403 Forbidden: Payment under review. Access is enabled after a manual check (usually 2-6 hours).` | the first payment of the account is still being checked |
 | 403 | `403 Forbidden: No active/paid plan.` | download requested without an active plan |
-| 403 | `403 Forbidden: Your current plan does not allow downloading of detailed datasets.` | `dataset_type=dataset` on the Basic plan |
-| 403 | `403 Forbidden: Your current plan does not allow downloading of domains by DNS provider (Plus or Pro required).` (or `by registrar`) | `download-dns` / `download-whois` lists on the Basic plan |
+| 403 | `403 Forbidden: Your current plan does not include detailed datasets.` | `dataset_type=dataset` on the Basic plan |
+| 403 | `403 Forbidden: Your current plan does not include domains by DNS provider (Plus or Pro required).` (or `by registrar`) | `download-dns` / `download-whois` lists on the Basic plan |
 | 404 | `404 Not Found: File not found. …` | the requested file is not on the server (for example, a zone that has no `new` list yet) |
 | 405 | `405 Method Not Allowed: Missing API method.` | `method` is missing |
 | 405 | `405 Method Not Allowed: Unsupported method (…).` | unknown `method` |
@@ -254,7 +254,7 @@ Limits are counted per account (per IP address without a token) and reset at 00:
 
 ## Crawler
 
-Website metadata (hostname, emails, phone numbers) is collected by our crawler, which identifies itself as `NetAPI/1.1 (+https://netapi.com/bot.html)` and honours `robots.txt`. See [netapi.com/bot.html](https://netapi.com/bot.html) for details and opt-out instructions.
+Website metadata (hostname, emails, phone numbers) is collected by our crawler, which identifies itself as `NetAPI/1.1 (+https://netapi.com/bot.html)` and honors `robots.txt`. See [netapi.com/bot.html](https://netapi.com/bot.html) for details and opt-out instructions.
 
 ## Licensing
 

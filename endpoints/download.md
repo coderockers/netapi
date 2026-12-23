@@ -71,7 +71,7 @@ Website metadata is collected when the domain's website is crawled; those fields
 | 403 | `403 Forbidden: Incorrect token.` |
 | 403 | `403 Forbidden: Payment under review. Access is enabled after a manual check (usually 2-6 hours).` |
 | 403 | `403 Forbidden: No active/paid plan.` |
-| 403 | `403 Forbidden: Your current plan does not allow downloading of detailed datasets.` |
+| 403 | `403 Forbidden: Your current plan does not include detailed datasets.` |
 | 405 | `405 Method Not Allowed: Missing zone type.` — `zone_tld` is missing |
 | 405 | `405 Method Not Allowed: Invalid zone tld.` |
 | 405 | `405 Method Not Allowed: Missing dataset type.` / `Invalid dataset type.` |

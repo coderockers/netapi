@@ -64,8 +64,8 @@ Unlike the zone datasets, registrar datasets do not include nameservers or hostn
 | 403 | `403 Forbidden: Incorrect token.` |
 | 403 | `403 Forbidden: Payment under review. Access is enabled after a manual check (usually 2-6 hours).` |
 | 403 | `403 Forbidden: No active/paid plan.` |
-| 403 | `403 Forbidden: Your current plan does not allow downloading of detailed datasets.` |
-| 403 | `403 Forbidden: Your current plan does not allow downloading of domains by registrar (Plus or Pro required).` |
+| 403 | `403 Forbidden: Your current plan does not include detailed datasets.` |
+| 403 | `403 Forbidden: Your current plan does not include domains by registrar (Plus or Pro required).` |
 | 405 | `405 Method Not Allowed: Missing Registrar ID.` / `Invalid Registrar ID.` |
 | 405 | `405 Method Not Allowed: Missing dataset type.` / `Invalid dataset type.` |
 | 404 | `404 Not Found: File not found. …` |

@@ -20,7 +20,7 @@ GET https://netapi.com/api2/?method=lookup-ip&ip={ip}&token={token}[&limit={1-10
 | `page` | no | Page of `limit` domains, from 1. Pages reach up to the first 1,000 domains of the address. |
 | `fields` | no | `full` adds six columns after `dns2` (see below). |
 
-**Order.** Without `limit`, `page` or `fields` the domains come by zone and name (the order this method always had). With any of them, the most popular domains come first (NetAPI Top 1M rank, then Majestic rank) when the address hosts up to 1,000 domains; above that the zone with most domains on the address comes first, names in order inside a zone. On a free account the answer always has this second order, with or without the parameters.
+**Order.** Without `limit`, `page` or `fields` the domains come by zone and name (the order this method always had). With any of them, the most popular domains come first (NetAPI Top 1M rank, then Majestic rank) when the address hosts up to 1,000 domains; above that the zone with the most domains on the address comes first, names in order inside a zone. On a free account the answer always has this second order, with or without the parameters.
 
 ## Response
 
@@ -44,7 +44,7 @@ url,hostname,dns1,dns2,registrar,registered_on,expires_on,top1m_rank,in_compromi
 | `registrar` | `fields=full`: registrar (brand name); `Registry operator` when the registry acts as registrar; empty when unknown. Quoted when it contains a comma. |
 | `registered_on`, `expires_on` | `fields=full`: registration and expiration date, `YYYY-MM-DD`, empty when unknown. |
 | `top1m_rank` | `fields=full`: rank in the NetAPI Top 1M, empty outside it. |
-| `in_compromised_feed` | `fields=full`: `1` when the domain is in the live compromised domain list, else `0`. |
+| `in_compromised_feed` | `fields=full`: `1` when the domain is in the live compromised domain list, otherwise `0`. |
 | `last_checked_on` | `fields=full`: date of our last check of the domain, `YYYY-MM-DD`. |
 
 Example (illustrative values):
@@ -112,7 +112,7 @@ else:
 
 - At most the first 1,000 domains of an address can be read; shared hosting and platform addresses can carry millions. Use the domain datasets ([`download`](download.md), `ip` column) if you need every domain on an address.
 - IPv4 only: an IPv6 address answers `NOT FOUND`.
-- The JSON twin ([json-api.md](json-api.md)) adds the network (AS number and name), the country and the /24 of the address.
+- The JSON version ([json-api.md](json-api.md)) adds the network (AS number and name), the country and the /24 of the address.
 - Results reflect the crawler index, not a live PTR query.
 - The same lookup is available in the browser at [netapi.com/lookup-ip/](https://netapi.com/lookup-ip/).
 - Web reference: [netapi.com/help/api/#lookup-ip-api](https://netapi.com/help/api/#lookup-ip-api).

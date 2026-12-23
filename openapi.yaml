@@ -16,7 +16,7 @@ info:
     Errors are returned as a short plain-text message whose text starts with
     the HTTP status code, e.g. `403 Forbidden: No active/paid plan.`
 
-    `GET /api-json/` is the JSON twin of the API for integrations and AI
+    `GET /api-json/` is the JSON version of the API for integrations and AI
     tools (it also powers the NetAPI MCP server, https://mcp.netapi.com/mcp):
     JSON documents, JSON errors `{"error": {"code", "message"}}`, the token in
     the `Authorization: Bearer` header. Both share the request limits
@@ -364,14 +364,14 @@ paths:
             * `403 Forbidden: Incorrect token.`
             * `403 Forbidden: Payment under review. Access is enabled after a manual check (usually 2-6 hours).`
             * `403 Forbidden: No active/paid plan.`
-            * `403 Forbidden: Your current plan does not allow downloading of detailed datasets.`
-            * `403 Forbidden: Your current plan does not allow downloading of domains by DNS provider (Plus or Pro required).` (`download-dns`; `by registrar` for `download-whois`)
+            * `403 Forbidden: Your current plan does not include detailed datasets.`
+            * `403 Forbidden: Your current plan does not include domains by DNS provider (Plus or Pro required).` (`download-dns`; `by registrar` for `download-whois`)
           content:
             text/plain:
               schema:
                 type: string
         '404':
-          description: "`404 Not Found: File not found. Please contact the server administrator.` — the requested file does not exist. For `filter_type=deleted` also `404 Not Found: No deleted-domains list is available for this zone today.`"
+          description: "`404 Not Found: File not found. Please contact info@netapi.com.` — the requested file does not exist. For `filter_type=deleted` also `404 Not Found: No deleted-domains list is available for this zone today.`"
           content:
             text/plain:
               schema:
@@ -575,7 +575,7 @@ paths:
         - name: country
           in: query
           required: false
-          description: "`top-websites`: country name or two-letter code (e.g. Germany, DE): the 1,000 websites users in that country visit most, on any zone, with the global rank."
+          description: "`top-websites`: country name or two-letter code (e.g. Germany, DE): the 1,000 websites users in that country visit most, in any zone, with the global rank."
           schema:
             type: string
         - name: token

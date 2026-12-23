@@ -9,7 +9,7 @@ Authorization: Bearer YOUR_API_TOKEN        (optional for the free methods; or t
 
 The method can also be the path: `GET https://netapi.com/api-json/tld-stats/?tld=de` is the same call (one path per method; [`openapi-gpt.yaml`](../openapi-gpt.yaml) describes the JSON API this way for GPT Actions and other OpenAPI tools).
 
-Answers are JSON (`Content-Type: application/json`). Errors are JSON as well, with the matching HTTP status:
+Responses are JSON (`Content-Type: application/json`). Errors are JSON as well, with the matching HTTP status:
 
 ```json
 {"error": {"code": "rate_limited", "message": "Too many requests: limit of 6 per minute for this method group.", "retry_after": 60}}
@@ -35,7 +35,7 @@ Public statistics answer with `Cache-Control: public, max-age=3600` (`compromise
 | `search-new` | `q` (4+ characters), `days` 1-7 (default 1), `tld`, `match` = `contains` \| `starts`, `limit` (default 50, up to the row cap of the access level in the table below) | `results[]` (`domain`, `tld`, `added_on`), `truncated`. Every zone; in country zones without a public zone file the names first seen publicly on that day, usually the day of registration |
 | `tld-stats` | `tld` | registry, `domains`, `domains_note` (zones without a public zone file: the count is what NetAPI has found), `new_24h`, `new_basis` (see `zones`), `deleted_24h`, `change` over 7/30/90/365 days, `rank_by_size`, `compromised`, `top_1m`, `policies`, `description` |
 | `domain-rank` | `domain` | `rank` in the NetAPI Top 1M, `rank_in_tld` |
-| `top-websites` | `country` (name or two-letter code), `limit` (default 10, up to 100 without a token and 1,000 with one), `offset` (offset + limit ≤ 1,000) | the 1,000 websites users in that country visit most, on any zone: `rank` (in the country), `global_rank` (NetAPI Top 1M); monthly traffic data |
+| `top-websites` | `country` (name or two-letter code), `limit` (default 10, up to 100 without a token and 1,000 with one), `offset` (offset + limit ≤ 1,000) | the 1,000 websites users in that country visit most, in any zone: `rank` (in the country), `global_rank` (NetAPI Top 1M); monthly traffic data |
 | `top-1m` | `limit` (default 10, up to 100 without a token and 1,000 with one), `offset` (the rank to start after, up to 999,999) | slice of the Top 1M: `results[]` (`rank`, `domain`), `snapshot_date` |
 | `registrar-info` | `q` = name, brand or id | `domains`, `rank_by_size`, `abuse` (compromised domains, rate, overall rate), `page`, `other_matches` |
 | `dns-provider-info` | `q` = alias, name or nameserver root | `domains`, `market_share` (share, rank, 30-day and 1-year change), `page`, `other_matches` |
