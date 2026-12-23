@@ -23,7 +23,7 @@ zoneTLD,isUpdatedDaily,isCountryCode
 | Column | Type | Description |
 |---|---|---|
 | `zoneTLD` | string | The top-level domain without the leading dot: `com`, `de`, `uk`. Only first-level TLDs are listed — second-level zones such as `co.uk` are part of `uk`. Internationalised TLDs are given in punycode, e.g. `xn--p1ai` for `.рф`. |
-| `isUpdatedDaily` | `0` / `1` | `1` — the zone is fully refreshed every day and supports the `new` filter in `download`; `0` — the zone gets partial updates daily and a full refresh every one to two months; `active` only. |
+| `isUpdatedDaily` | `0` / `1` | `1` — the complete zone is refreshed every day; `0` — new domains are added daily and a full refresh runs every one to two months (the registry publishes no zone file). The `new` filter of [`download`](download.md) works for both. |
 | `isCountryCode` | `0` / `1` | `1` — country-code TLD (ccTLD); `0` — generic TLD (gTLD). |
 
 Example (the order of the lines is not significant):
@@ -46,7 +46,7 @@ cURL:
 curl "https://netapi.com/api2/?method=zones"
 ```
 
-Python — collect the zones that support daily `new` lists:
+Python — collect the zones that are completely refreshed every day:
 
 ```python
 import csv

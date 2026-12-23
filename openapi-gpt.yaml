@@ -95,7 +95,7 @@ paths:
     get:
       operationId: searchNewDomains
       summary: Newly registered domains of the last 1-7 days that contain (or start with) a string
-      description: Brand monitoring, typosquatting, phishing campaigns, keyword trends. Covers every TLD NetAPI updates daily. Free with limits (100 results per call without an account, more with an account or a plan).
+      description: Brand monitoring, typosquatting, phishing campaigns, keyword trends. Covers every TLD; for country zones without a public zone file (.de, .uk ...) the names first seen publicly on that day, usually the day of registration. Free with limits (100 results per call without an account, more with an account or a plan).
       parameters:
         - name: q
           in: query

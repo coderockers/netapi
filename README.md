@@ -122,7 +122,7 @@ Keep your token private: it identifies your account, and every request made with
 | `format` | `plain` — uncompressed CSV instead of `.csv.gz` | `download`, `download-dns`, `download-whois` |
 | `token` | your API token | see Authentication |
 
-`new` is available only for zones that are fully refreshed daily (`isUpdatedDaily=1` in `zones`). Other zones support `active` only. `deleted` is available as a list (`dataset_type=list`) for the daily zones whose registry publishes the complete zone every day, see [download.md](endpoints/download.md).
+`new` is available for every zone. In zones with `isUpdatedDaily=0` (see `zones`), whose registry publishes no zone file, it holds the names first seen publicly on that day, which is usually the day of registration. `deleted` is available as a list (`dataset_type=list`) for the daily zones whose registry publishes the complete zone every day, see [download.md](endpoints/download.md).
 
 ---
 
@@ -247,8 +247,8 @@ Limits are counted per account (per IP address without a token) and reset at 00:
 
 ## Data updates and coverage
 
-- Zones with `isUpdatedDaily=1` (the gTLDs and a few ccTLDs) are fully refreshed every day, and their `new` lists are available.
-- Zones with `isUpdatedDaily=0` (most ccTLDs, including large ones such as `.de` or `.uk`) get partial updates every day and a full refresh every one to two months. Only the `active` list is available for these zones.
+- Zones with `isUpdatedDaily=1` (the gTLDs and a few ccTLDs) are fully refreshed every day.
+- Zones with `isUpdatedDaily=0` (most ccTLDs, including large ones such as `.de` or `.uk`) get new domains every day and a full refresh every one to two months. Their `new` list holds the names first seen publicly on that day, which is usually the day of registration.
 - DNS-provider and registrar datasets, the compromised domain feed, the adult website blocklists and the Top 1M ranking are rebuilt daily. The compromised IP feed is rebuilt every hour.
 - `zones`, `dns` and `registrars` return live counts, so the numbers change from day to day.
 

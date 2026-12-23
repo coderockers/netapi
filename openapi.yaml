@@ -134,8 +134,10 @@ paths:
           required: false
           description: |
             `download` only. `active` — all registered domains; `new` — domains
-            first seen in the last 24 hours. `new` exists only for zones with
-            `isUpdatedDaily=1` (fully refreshed daily). `deleted` — domains that
+            first seen in the last 24 hours, for every zone (in zones with
+            `isUpdatedDaily=0`, whose registry publishes no zone file: the names
+            first seen publicly on that day, usually the day of registration).
+            `deleted` — domains that
             were in the zone the day before and have dropped out of it, with
             `dataset_type=list` only and only for the daily zones whose registry
             publishes the complete zone every day.
@@ -369,7 +371,7 @@ paths:
               schema:
                 type: string
         '404':
-          description: "`404 Not Found: File not found. Please contact the server administrator.` — the requested file does not exist (e.g. `new` for a zone with `isUpdatedDaily=0`). For `filter_type=deleted` also `404 Not Found: No deleted-domains list is available for this zone today.`"
+          description: "`404 Not Found: File not found. Please contact the server administrator.` — the requested file does not exist. For `filter_type=deleted` also `404 Not Found: No deleted-domains list is available for this zone today.`"
           content:
             text/plain:
               schema:

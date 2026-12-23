@@ -32,14 +32,14 @@ Public statistics answer with `Cache-Control: public, max-age=3600` (`compromise
 |---|---|---|
 | `compromised-check` | `value` = domain, hostname, URL or IP | `listed_now` (a domain: in the current list, an IP: seen in the last 48 h), `listed_ever` (an IP: within the last 30 days), `first_seen`, `last_seen`, `block_reason`, `threat_type` (how a domain got into the list: `cert-polska`, `sinkhole-ns` or `related-phishing`; `null` for an IP), `registrar`; parent domains of a hostname are tried too (`matched_value`). An IP address is checked against the compromised IP feed of NetAPI Nightwatch, NetAPI's honeypot network (`block_reason` such as `NetAPI network sensors: service exploit`) |
 | `adult-check` | `value` = domain, hostname or URL (not an IP) | `listed`, `list` (`strict`, `extended` or null: a domain of the strict list is answered as `strict`, it is on the extended list too), `matched_value` (the parent domain when a host name matched through it), `lists_updated_at`, `note`, `lists` (page and file URLs) |
-| `search-new` | `q` (4+ characters), `days` 1-7 (default 1), `tld`, `match` = `contains` \| `starts`, `limit` (default 50, up to the row cap of the access level in the table below) | `results[]` (`domain`, `tld`, `added_on`), `truncated` |
-| `tld-stats` | `tld` | registry, `domains`, `new_24h`, `deleted_24h`, `change` over 7/30/90/365 days, `rank_by_size`, `compromised`, `top_1m`, `policies`, `description` |
+| `search-new` | `q` (4+ characters), `days` 1-7 (default 1), `tld`, `match` = `contains` \| `starts`, `limit` (default 50, up to the row cap of the access level in the table below) | `results[]` (`domain`, `tld`, `added_on`), `truncated`. Every zone; in country zones without a public zone file the names first seen publicly on that day, usually the day of registration |
+| `tld-stats` | `tld` | registry, `domains`, `domains_note` (zones without a public zone file: the count is what NetAPI has found), `new_24h`, `new_basis` (see `zones`), `deleted_24h`, `change` over 7/30/90/365 days, `rank_by_size`, `compromised`, `top_1m`, `policies`, `description` |
 | `domain-rank` | `domain` | `rank` in the NetAPI Top 1M, `rank_in_tld` |
 | `top-websites` | `country` (name or two-letter code), `limit` (default 10, up to 100 without a token and 1,000 with one), `offset` (offset + limit ≤ 1,000) | the 1,000 websites users in that country visit most, on any zone: `rank` (in the country), `global_rank` (NetAPI Top 1M); monthly traffic data |
 | `top-1m` | `limit` (default 10, up to 100 without a token and 1,000 with one), `offset` (the rank to start after, up to 999,999) | slice of the Top 1M: `results[]` (`rank`, `domain`), `snapshot_date` |
 | `registrar-info` | `q` = name, brand or id | `domains`, `rank_by_size`, `abuse` (compromised domains, rate, overall rate), `page`, `other_matches` |
 | `dns-provider-info` | `q` = alias, name or nameserver root | `domains`, `market_share` (share, rank, 30-day and 1-year change), `page`, `other_matches` |
-| `zones` | `min_domains`, `cctld` = `1` \| `0` | every zone: `domains`, `new_24h`, `deleted_24h`, `updated_daily`, `page` |
+| `zones` | `min_domains`, `cctld` = `1` \| `0` | every zone: `domains`, `new_24h`, `new_basis` (`registry` = new in the zone file or registry list, `first_seen` = first seen publicly on that day, usually the day of registration), `deleted_24h`, `updated_daily`, `page` |
 | `me` | token required | `plan`, `tier`, `limits`, `auth` (`api_token` or `oauth`) |
 
 Examples:
