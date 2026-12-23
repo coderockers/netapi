@@ -19,7 +19,7 @@ GET https://netapi.com/api2/?method=download&zone_tld={tld}&dataset_type={list|d
 | `token` | yes | Your API token from the [dashboard](https://netapi.com/dashboard/) |
 | `format` | no | `plain` — uncompressed CSV. Plain files for large zones run to several gigabytes; use only when you cannot handle gzip. |
 
-`new` exists for every zone. In zones with `isUpdatedDaily=0` in [`zones`](zones.md), whose registry publishes no zone file, the new domains are the names first seen publicly on that day, which is usually the day of registration. Names known to be registered more than two weeks earlier are left out.
+`new` exists for every zone. In country zones whose registry publishes no zone file (such as `.de` or `.uk`) the new domains are the names first seen publicly on that day, which is usually the day of registration. Names known to be registered more than two weeks earlier are left out.
 
 `deleted` exists only as a list and only for the daily zones whose registry publishes the complete zone every day (all gTLDs, `.ru` / `.su` / `.рф` and ccTLDs such as `.ch`, `.sk`, `.ee`). Other zones answer 405. `zone_tld=all-zones` works as well. A deleted domain is not necessarily free to register: the name dropped out of the zone because its registration expired or it was suspended or undelegated, and the holder can often still renew or restore it. Check it with [`lookup-domain`](lookup-domain.md) before relying on it.
 

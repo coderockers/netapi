@@ -1,8 +1,8 @@
 # `zones` — list of supported domain zones
 
-Returns every TLD available in NetAPI together with two flags: whether the zone is refreshed daily and whether it is a country-code TLD.
+Returns every TLD available in NetAPI and whether it is a country-code TLD.
 
-Use it to discover valid `zone_tld` values for [`download`](download.md) and [`compromised-zone`](compromised-zone.md), and to find out which zones support the `new` filter.
+Use it to discover valid `zone_tld` values for [`download`](download.md) and [`compromised-zone`](compromised-zone.md).
 
 - **Authentication:** none
 - **Parameters:** none
@@ -23,7 +23,7 @@ zoneTLD,isUpdatedDaily,isCountryCode
 | Column | Type | Description |
 |---|---|---|
 | `zoneTLD` | string | The top-level domain without the leading dot: `com`, `de`, `uk`. Only first-level TLDs are listed — second-level zones such as `co.uk` are part of `uk`. Internationalised TLDs are given in punycode, e.g. `xn--p1ai` for `.рф`. |
-| `isUpdatedDaily` | `0` / `1` | `1` — the complete zone is refreshed every day; `0` — new domains are added daily and a full refresh runs every one to two months (the registry publishes no zone file). The `new` filter of [`download`](download.md) works for both. |
+| `isUpdatedDaily` | `1` | Always `1`: every zone is updated daily. Kept so that the columns of existing clients do not shift. |
 | `isCountryCode` | `0` / `1` | `1` — country-code TLD (ccTLD); `0` — generic TLD (gTLD). |
 
 Example (the order of the lines is not significant):
@@ -34,8 +34,8 @@ com,1,0
 org,1,0
 ru,1,1
 xn--p1ai,1,1
-de,0,1
-io,0,1
+de,1,1
+io,1,1
 ```
 
 ## Examples
@@ -46,7 +46,7 @@ cURL:
 curl "https://netapi.com/api2/?method=zones"
 ```
 
-Python — collect the zones that are completely refreshed every day:
+Python — collect the country-code zones:
 
 ```python
 import csv
@@ -56,12 +56,12 @@ import requests
 resp = requests.get("https://netapi.com/api2/", params={"method": "zones"}, timeout=30)
 resp.raise_for_status()
 
-daily_zones = [
+country_zones = [
     row["zoneTLD"]
     for row in csv.DictReader(io.StringIO(resp.text))
-    if row["isUpdatedDaily"] == "1"
+    if row["isCountryCode"] == "1"
 ]
-print(len(daily_zones), "zones are updated daily")
+print(len(country_zones), "country-code zones")
 ```
 
 ## Notes

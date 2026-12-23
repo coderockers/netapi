@@ -39,7 +39,7 @@ Public statistics answer with `Cache-Control: public, max-age=3600` (`compromise
 | `top-1m` | `limit` (default 10, up to 100 without a token and 1,000 with one), `offset` (the rank to start after, up to 999,999) | slice of the Top 1M: `results[]` (`rank`, `domain`), `snapshot_date` |
 | `registrar-info` | `q` = name, brand or id | `domains`, `rank_by_size`, `abuse` (compromised domains, rate, overall rate), `page`, `other_matches` |
 | `dns-provider-info` | `q` = alias, name or nameserver root | `domains`, `market_share` (share, rank, 30-day and 1-year change), `page`, `other_matches` |
-| `zones` | `min_domains`, `cctld` = `1` \| `0` | every zone: `domains`, `new_24h`, `new_basis` (`registry` = new in the zone file or registry list, `first_seen` = first seen publicly on that day, usually the day of registration), `deleted_24h`, `updated_daily`, `page` |
+| `zones` | `min_domains`, `cctld` = `1` \| `0` | every zone: `domains`, `new_24h`, `new_basis` (`registry` = new in the zone file or registry list, `first_seen` = first seen publicly on that day, usually the day of registration), `deleted_24h`, `page` |
 | `me` | token required | `plan`, `tier`, `limits`, `auth` (`api_token` or `oauth`) |
 
 Examples:

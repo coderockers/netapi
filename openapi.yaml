@@ -134,8 +134,8 @@ paths:
           required: false
           description: |
             `download` only. `active` — all registered domains; `new` — domains
-            first seen in the last 24 hours, for every zone (in zones with
-            `isUpdatedDaily=0`, whose registry publishes no zone file: the names
+            first seen in the last 24 hours, for every zone (in country
+            zones whose registry publishes no zone file: the names
             first seen publicly on that day, usually the day of registration).
             `deleted` — domains that
             were in the zone the day before and have dropped out of it, with
@@ -298,7 +298,7 @@ paths:
                   value: |
                     zoneTLD,isUpdatedDaily,isCountryCode
                     com,1,0
-                    de,0,1
+                    de,1,1
                 dns:
                   summary: method=dns
                   value: |
