@@ -118,11 +118,11 @@ Keep your token private: it identifies your account, and every request made with
 | Parameter | Values | Used by |
 |---|---|---|
 | `dataset_type` | `list` — one domain per line · `dataset` — domain plus metadata | `download`, `download-dns`, `download-whois` |
-| `filter_type` | `active` — all currently registered domains · `new` — domains first seen in the last 24 hours · `deleted` — domains that dropped out of the zone in the last 24 hours (lists only) | `download` |
+| `filter_type` | `active` — all currently registered domains · `new` — domains first seen in the last 24 hours · `deleted` — domains that dropped out in the last 24 hours (lists only) | `download` |
 | `format` | `plain` — uncompressed CSV instead of `.csv.gz` | `download`, `download-dns`, `download-whois` |
 | `token` | your API token | see Authentication |
 
-`new` is available for every zone. In country zones whose registry publishes no zone file (such as `.de` or `.uk`) it holds the names first seen publicly on that day, which is usually the day of registration. `deleted` is available as a list (`dataset_type=list`) for the daily zones whose registry publishes the complete zone every day, see [download.md](endpoints/download.md).
+`new` is available for every zone. In country zones whose registry publishes no zone file (such as `.de` or `.uk`) it holds the names first seen publicly on that day, which is usually the day of registration. `deleted` is available for every zone too, as a list only (`dataset_type=list`). Where the registry does not publish its complete zone every day, it holds the names that are no longer delegated in the DNS, see [download.md](endpoints/download.md).
 
 ---
 
@@ -247,8 +247,8 @@ Limits are counted per account (per IP address without a token) and reset at 00:
 
 ## Data updates and coverage
 
-- All zones are updated every day. For the gTLDs and some ccTLDs (such as `.ru`, `.fr` or `.ch`) the registry publishes the complete zone daily, and the lists follow it.
-- Most ccTLDs, including large ones such as `.de` or `.uk`, have no public zone file and are updated daily with the domains NetAPI finds. Their `new` list holds the names first seen publicly on that day, which is usually the day of registration.
+- All zones are updated every day. For the gTLDs and some ccTLDs (such as `.ru`, `.sk` or `.ch`) the registry publishes the complete zone daily, and the lists follow it.
+- Most ccTLDs, including large ones such as `.de` or `.uk`, have no public zone file and are updated daily with the domains NetAPI finds. Their `new` list holds the names first seen publicly on that day, which is usually the day of registration, and their `deleted` list the names that are no longer delegated in the DNS.
 - DNS-provider and registrar datasets, the compromised domain feed, the adult website blocklists and the Top 1M ranking are rebuilt daily. The compromised IP feed is rebuilt every hour.
 - `zones`, `dns` and `registrars` return live counts, so the numbers change from day to day.
 

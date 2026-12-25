@@ -138,9 +138,9 @@ paths:
             zones whose registry publishes no zone file: the names
             first seen publicly on that day, usually the day of registration).
             `deleted` — domains that
-            were in the zone the day before and have dropped out of it, with
-            `dataset_type=list` only and only for the daily zones whose registry
-            publishes the complete zone every day.
+            dropped out in the last 24 hours, for every zone, with
+            `dataset_type=list` only (where the registry does not publish its
+            complete zone every day: the names no longer delegated in the DNS).
           schema:
             type: string
             enum: [active, new, deleted]
@@ -384,7 +384,6 @@ paths:
             `405 Method Not Allowed: Invalid zone tld.`,
             `405 Method Not Allowed: Missing dataset type.`,
             `405 Method Not Allowed: Deleted domains are available as lists only (dataset_type=list).`,
-            `405 Method Not Allowed: Deleted lists are available only for zones whose registry publishes the complete zone daily.`,
             `405 Method Not Allowed: Invalid category: use A, B, C or D, separated by commas.`
           content:
             text/plain:

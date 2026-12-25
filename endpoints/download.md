@@ -15,13 +15,13 @@ GET https://netapi.com/api2/?method=download&zone_tld={tld}&dataset_type={list|d
 |---|---|---|
 | `zone_tld` | yes | First-level TLD without the leading dot (`com`, `net`, `uk`), punycode for IDN zones (`xn--p1ai`), or `all-zones` for one combined file of every zone. Valid values come from [`zones`](zones.md). |
 | `dataset_type` | yes | `list` — one domain per line · `dataset` — domain plus metadata (see columns below) |
-| `filter_type` | yes | `active` — all currently registered domains · `new` — domains first seen in the last 24 hours · `deleted` — domains that were in the zone the day before and have dropped out of it (`dataset_type=list` only) |
+| `filter_type` | yes | `active` — all currently registered domains · `new` — domains first seen in the last 24 hours · `deleted` — domains that dropped out in the last 24 hours (`dataset_type=list` only) |
 | `token` | yes | Your API token from the [dashboard](https://netapi.com/dashboard/) |
 | `format` | no | `plain` — uncompressed CSV. Plain files for large zones run to several gigabytes; use only when you cannot handle gzip. |
 
 `new` exists for every zone. In country zones whose registry publishes no zone file (such as `.de` or `.uk`) the new domains are the names first seen publicly on that day, which is usually the day of registration. Names known to be registered more than two weeks earlier are left out.
 
-`deleted` exists only as a list and only for the daily zones whose registry publishes the complete zone every day (all gTLDs, `.ru` / `.su` / `.рф` and ccTLDs such as `.ch`, `.sk`, `.ee`). Other zones answer 405. `zone_tld=all-zones` works as well. A deleted domain is not necessarily free to register: the name dropped out of the zone because its registration expired or it was suspended or undelegated, and the holder can often still renew or restore it. Check it with [`lookup-domain`](lookup-domain.md) before relying on it.
+`deleted` exists for every zone and for `zone_tld=all-zones`, as a list only. Where the registry publishes its complete zone every day, these are the names that were in it the day before and are not in it any more. In the other zones they are the names that are no longer delegated in the DNS. A deleted domain is not necessarily free to register: the name dropped out because its registration expired or it was suspended or undelegated, and the holder can often still renew or restore it. Check it with [`lookup-domain`](lookup-domain.md) before relying on it.
 
 ## Response
 
@@ -77,7 +77,6 @@ Website metadata is collected when the domain's website is crawled; those fields
 | 405 | `405 Method Not Allowed: Missing dataset type.` / `Invalid dataset type.` |
 | 405 | `405 Method Not Allowed: Missing filter type.` / `Invalid filter type.` |
 | 405 | `405 Method Not Allowed: Deleted domains are available as lists only (dataset_type=list).` |
-| 405 | `405 Method Not Allowed: Deleted lists are available only for zones whose registry publishes the complete zone daily.` |
 | 404 | `404 Not Found: File not found. …` — the file does not exist |
 | 404 | `404 Not Found: No deleted-domains list is available for this zone today.` |
 | 429 | `429 Too Many Requests: Daily limit of N requests reached for this method group; resets at 00:00 UTC. Upgrade your plan for higher limits.` or `429 Too Many Requests: Too many requests: limit of N per minute for this method group.` Both come with a `Retry-After` header, see [request limits](../README.md#request-limits) |
