@@ -58,10 +58,10 @@ sample-site.net,,ns1.hosting.net,ns2.hosting.net,srv-12.hosting.net,,,198.51.100
 | `registered_at` | Registration date, `YYYY-MM-DD`; empty where the registry publishes none. |
 | `expiring_at` | Expiration date, `YYYY-MM-DD`; empty where the registry publishes none. |
 | `registrar` | Sponsoring registrar (legal entity name); empty where the registry publishes none. |
-| `whois_checked_at` | Date of the latest WHOIS/RDAP check of the registration data, `YYYY-MM-DD`; empty if never checked. |
+| `whois_checked_at` | Date of our latest check of the registration data, `YYYY-MM-DD`; empty if never checked. |
 | `netapi_rank` | Position in the [NetAPI Top 1M](https://netapi.com/top-1-mln-websites/) (1 = most popular), integer; empty if the domain is not in the list. Always the last column. |
 
-Website metadata is collected when the domain's website is crawled; those fields are empty for domains without a reachable website. Registration data comes from the registry's RDAP/WHOIS service; the columns `registered_at`, `expiring_at`, `registrar` and `whois_checked_at` (added 2026-10-07) stay empty for zones whose registry publishes none.
+Website metadata is collected when the domain's website is crawled; those fields are empty for domains without a reachable website. The columns `registered_at`, `expiring_at`, `registrar` and `whois_checked_at` (added 2026-10-07) stay empty for zones whose registry publishes none.
 
 ## Errors
 

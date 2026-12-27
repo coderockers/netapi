@@ -1,6 +1,6 @@
 # `registrars` — list of known registrars
 
-Returns every registrar NetAPI has identified from WHOIS/RDAP data, with the numeric ID you pass to [`download-whois`](download-whois.md), and the current number of domains registered through that registrar.
+Returns every registrar NetAPI has identified, with the numeric ID you pass to [`download-whois`](download-whois.md), and the current number of domains registered through that registrar.
 
 - **Authentication:** none
 - **Parameters:** none
@@ -21,7 +21,7 @@ id,name,brand_name,total
 | Column | Type | Description |
 |---|---|---|
 | `id` | integer | Registrar ID — the `registrar_id` value for `download-whois`. IDs are stable. |
-| `name` | string | Legal entity name as it appears in WHOIS, double-quoted, e.g. `"GoDaddy.com, LLC"`. |
+| `name` | string | Legal entity name, double-quoted, e.g. `"GoDaddy.com, LLC"`. |
 | `brand_name` | string | Consumer brand the entity operates under, double-quoted; empty when the brand is the same as the name or unknown. |
 | `total` | integer | Number of domains currently registered through this registrar. |
 

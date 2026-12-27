@@ -167,7 +167,7 @@ registrar,url,registered_at,expiring_at,majestic_rank,emails,phones,ip,ip_countr
 | `ip_country` | two-letter country code of the server IP (geolocation) |
 | `registrar` | sponsoring registrar (legal entity name); empty where the registry publishes none |
 | `registered_at`, `expiring_at` | registration and expiration dates, `YYYY-MM-DD`; empty where the registry publishes none |
-| `whois_checked_at` | date of the latest WHOIS/RDAP check of the registration data, `YYYY-MM-DD` (zone datasets) |
+| `whois_checked_at` | date of our latest check of the registration data, `YYYY-MM-DD` (zone datasets) |
 | `netapi_rank` | position in the [NetAPI Top 1M](https://netapi.com/top-1-mln-websites/) (1 = most popular), integer; empty if the domain is not in the list; the last column of every dataset |
 
 ---

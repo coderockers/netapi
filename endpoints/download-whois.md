@@ -1,6 +1,6 @@
 # `download-whois` — domains by registrar
 
-Downloads every domain registered through a given registrar across all zones, as a list or as a dataset that includes the registration and expiration dates taken from WHOIS/RDAP.
+Downloads every domain registered through a given registrar across all zones, as a list or as a dataset that includes the registration and expiration dates.
 
 - **Authentication:** `token` + active Plus or Pro plan, for the list and for the dataset.
 - **Response:** gzip-compressed CSV file (`.csv.gz`) with a header row; plain CSV with `format=plain`
@@ -106,5 +106,5 @@ with requests.get("https://netapi.com/api2/", params=params, stream=True, timeou
 
 ## Notes
 
-- Registrar attribution and dates come from WHOIS/RDAP. Domains whose registrar could not be determined are not included in any registrar list.
+- Domains whose registrar could not be determined are not included in any registrar list.
 - Web reference: [netapi.com/help/api/#whois-download](https://netapi.com/help/api/#whois-download); registrar pages: [netapi.com/whois-providers/](https://netapi.com/whois-providers/).
