@@ -2,7 +2,7 @@
 
 Two free threat-intelligence feeds behind one method:
 
-- **Compromised IPs** (`dataset_type=ip`, `ip-all`): IP addresses caught attacking [NetAPI Nightwatch](https://netapi.com/compromised-ips/), NetAPI's own honeypot network (password guessing, exploits, malware downloads). Every address on the list was seen attacking. Rebuilt every hour. Available as a plain list, as CSV or JSON Lines with threat data, in firewall formats, and as filtered custom lists.
+- **Compromised IPs** (`dataset_type=ip`, `ip-all`): IP addresses caught attacking [NetAPI Nightwatch](https://netapi.com/compromised-ips/), NetAPI's own honeypot network (password guessing, exploits, malware downloads). Every address on the list attacked one of the sensors or hosts the malware used in those attacks. Rebuilt every hour. Available as a plain list, as CSV or JSON Lines with threat data, in firewall formats, and as filtered custom lists.
 - **Compromised domains** (`dataset_type=url`, `url-all`): phishing domains confirmed by CERT Polska, malware domains that NetAPI finds delegated to the nameservers of sinkhole operators, and domains NetAPI finds on a nameserver pair or IP address where at least five domains, and at least half of all domains there, are confirmed phishing, or whose homepage redirects to confirmed phishing. Every domain carries its source, the domains of NetAPI's own detection also the evidence. Rebuilt daily. Available as a plain list, in hosts-file format, in Adblock, dnsmasq and Unbound format, as CSV or JSON Lines with threat data, and without the sinkholed domains.
 
 - **Authentication:** none
