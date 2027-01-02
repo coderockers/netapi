@@ -206,7 +206,7 @@ Limits are counted per account (per IP address without a token) and reset at 00:
 | Plus | 80 / min | 80 / min | 80 / min | 3,000 / day, 5,000 rows | 3,000 / day | 1,000 / day |
 | Pro | 150 / min | 150 / min | 150 / min | 10,000 / day, 5,000 rows | 10,000 / day | 3,000 / day |
 
-`top-websites` and `top-1m` return at most 100 rows per request without a token and 1,000 with one. Accounts younger than 48 hours have lower daily caps.
+`top-websites` and `top-1m` return at most 100 rows per request without a token and 1,000 with one. Accounts younger than 24 hours have lower daily caps.
 
 ---
 
